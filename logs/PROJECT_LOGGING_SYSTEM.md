@@ -20,6 +20,17 @@ This project uses a **4-log system**. Whenever you make a meaningful change, upd
 3. `logs/DEVELOPMENT.md` — Session-by-session engineering notes
 4. `logs/STRATEGY_NOTES.md` — Architecture decisions, non-obvious reasoning, gotchas
 
+## Reading and writing the logs
+
+If the `gpp-memory` MCP tools are available, use them instead of opening the log files:
+
+- Start a session with `memory.context`. Don't read the log files to get oriented.
+- Use `memory.search` and `memory.read` to find anything else.
+- Record work with `memory.record`, and tick off a finished TODO item with `memory.done`.
+- If your MCP setup is per user (Codex, Windsurf), pass `projectRoot` with the project's folder.
+
+Without these tools, read and edit the files as described below.
+
 ## Non-negotiable rules
 
 - **Update ALL 4 logs together at EVERY step** — before work, during work, after each sub-task, after completion, and at end of session. There is NO scenario where only one log is updated, even if the change seems small.
