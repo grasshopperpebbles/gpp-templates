@@ -24,9 +24,9 @@ This project uses a **4-log system**. Whenever you make a meaningful change, upd
 
 If the `gpp-memory` MCP tools are available, use them instead of opening the log files:
 
-- Start a session with `memory.context`. Don't read the log files to get oriented.
-- Use `memory.search` and `memory.read` to find anything else.
-- Record work with `memory.record`, and tick off a finished TODO item with `memory.done`.
+- Start a session with `memory_context`. Don't read the log files to get oriented.
+- Use `memory_search` and `memory_read` to find anything else.
+- Record work with `memory_record`, and tick off a finished TODO item with `memory_done`.
 - If your MCP setup is per user (Codex, Windsurf), pass `projectRoot` with the project's folder.
 
 Without these tools, read and edit the files as described below.
