@@ -1,6 +1,10 @@
 
 ---
 
+## [Unreleased] - 2026-11-30 - headless WordPress address
+
+- **Changed:** `web/nextjs-headless-wp-full` and `web/nextjs-headless-wp-ecommerce` read the WordPress address from `src/lib/wp-origin.ts`. It uses `NEXT_PUBLIC_WP_API_URL`, then `NEXT_PUBLIC_WORDPRESS_URL`, then the GraphQL endpoint's origin. The fallback is `http://localhost:8081`, the CMS pack's `WP_PORT` default, instead of 8080. `API_CONFIG`, WooCommerce, reviews, GraphQL callers, `warm-cache.mjs`, and `images.remotePatterns` use it. The Strapi pack is unchanged.
+
 ## [Unreleased] - 2026-11-22 - nextjs-saas-dashboard: GraphQL README
 
 - **Fixed:** the README's GraphQL example no longer calls `graphqlClient.setAuthToken(...)`; the client has had no such method since 0deadb5 (the `/api/graphql` route adds the token on the server).

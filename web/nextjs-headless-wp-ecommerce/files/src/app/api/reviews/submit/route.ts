@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { RateLimitPresets, getClientIdentifier, getRateLimitHeaders } from '@/lib/rate-limit'
+import { getWooCommerceV3Base } from '@/lib/wp-origin'
 
-const WC_API_URL = process.env.NEXT_PUBLIC_WP_API_URL || 'http://localhost:8080/wp-json/wc/v3'
+const WC_API_URL = getWooCommerceV3Base()
 const WC_CONSUMER_KEY = process.env.WC_CONSUMER_KEY || ''
 const WC_CONSUMER_SECRET = process.env.WC_CONSUMER_SECRET || ''
 

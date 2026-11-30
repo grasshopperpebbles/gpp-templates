@@ -9,6 +9,7 @@
  */
 
 import { NextResponse } from 'next/server'
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
 
 const SUBSCRIBE_MUTATION = `
   mutation SubscribeToNewsletter($email: String!) {
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
 
     // Send to WordPress GraphQL
     const response = await fetch(
-      process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql',
+      getGraphQLEndpoint(),
       {
         method: 'POST',
         headers: {

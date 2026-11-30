@@ -1,5 +1,6 @@
 // gpp:seo-rank-math (post SEO comes from WPGraphQL for Rank Math)
 import { RANK_MATH_SEO_FIELDS, RANK_MATH_SEO_LIST_FIELDS, type RankMathSeo } from './seo/rank-math'
+import { getGraphQLEndpoint } from './wp-origin'
 
 interface GraphQLResponse<T> {
   data?: T
@@ -79,7 +80,7 @@ export class GraphQLClient {
 }
 
 export const graphqlClient = new GraphQLClient(
-  process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql'
+  getGraphQLEndpoint()
 )
 
 // Lightweight query for search suggestions

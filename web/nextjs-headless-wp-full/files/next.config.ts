@@ -1,15 +1,22 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
+import { getWordPressOrigin } from "./src/lib/wp-origin";
+
+function wordpressImagePattern() {
+  const origin = new URL(getWordPressOrigin());
+  const protocol = origin.protocol === "https:" ? "https" : "http";
+  return {
+    protocol,
+    hostname: origin.hostname,
+    ...(origin.port ? { port: origin.port } : {}),
+    pathname: "/**",
+  } as const;
+}
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '8080',
-        pathname: '/**',
-      },
+      wordpressImagePattern(),
       // Add production domain when deploying
       // {
       //   protocol: 'https',

@@ -1,4 +1,5 @@
 import { graphqlClient } from './graphql' // Use existing GraphQL client
+import { getGraphQLEndpoint } from './wp-origin'
 
 // Types for GraphQL responses
 interface LoginResponse {
@@ -309,7 +310,7 @@ export async function resetPassword(key: string, login: string, password: string
 export async function getCustomerOrders(customerId: number, authToken: string) {
   try {
     // Use authenticated GraphQL client
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -339,7 +340,7 @@ export async function updateCustomer(id: string, data: {
   email?: string
 }, authToken: string) {
   try {
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

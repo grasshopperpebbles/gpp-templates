@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server'
 import { sendEmail, isResendConfigured } from '@/lib/email/resend'
 import {
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
   generateOrderConfirmationEmail,
   generateOrderConfirmationText,
   type OrderConfirmationData,
@@ -35,7 +36,7 @@ interface EmailConfig {
 async function getEmailConfig(): Promise<EmailConfig | null> {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql',
+      getGraphQLEndpoint(),
       {
         method: 'POST',
         headers: {

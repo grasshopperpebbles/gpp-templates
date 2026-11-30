@@ -1,6 +1,12 @@
 
 ---
 
+## Headless WordPress address comes from env (2026-11-30)
+
+- One helper in the two WordPress web packs. Fallback port is 8081 because that is the CMS compose default. 8080 was the old template guess and misses a default shop.
+- Prefer `NEXT_PUBLIC_WORDPRESS_URL`, which the adapter already writes, ahead of inventing a second origin. `NEXT_PUBLIC_WP_API_URL` still wins when it is set, because it carries a subdirectory path.
+- Do not copy a site's CSP port list into the pack. expatmusings added 8080–8084 locally. The pack middleware allows `https:` images and proxies the rest through `next/image`.
+
 ## Packs scope their own test runner (2026-11-22)
 
 - gpp scaffolds files into every project (e.g. `logs/log_archive.test.mjs`) that a pack's default test glob can pick up. A pack that runs vitest pins `include` to its own source.

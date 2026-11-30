@@ -1,3 +1,4 @@
+import { getGraphQLEndpoint } from './wp-origin'
 /**
  * WooCommerce Order Management
  * GraphQL mutations and queries for order creation and retrieval
@@ -218,7 +219,7 @@ export async function createWooCommerceOrder(
 ): Promise<WooCommerceOrder | null> {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql',
+      getGraphQLEndpoint(),
       {
         method: 'POST',
         headers: {
@@ -260,7 +261,7 @@ export async function getOrder(
 ): Promise<WooCommerceOrder | null> {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql',
+      getGraphQLEndpoint(),
       {
         method: 'POST',
         headers: {

@@ -1,6 +1,10 @@
 
 ---
 
+## Session: headless WordPress address (2026-11-30)
+
+The two Next.js WordPress packs hardcoded port 8080. The CMS packs publish WordPress on 8081. `next_to_wordpress` already writes `NEXT_PUBLIC_WORDPRESS_URL` and the GraphQL URL at the real CMS port, and does not write `NEXT_PUBLIC_WP_API_URL` (that write is in gpp-cli). `wp-origin.ts` prefers those env vars and falls back to 8081. A subdirectory prefix on `NEXT_PUBLIC_WP_API_URL` is kept. The Strapi pack's leftover WooCommerce config lines were left alone. The template middleware CSP was left alone; it does not list a WordPress origin.
+
 ## Session: saas-dashboard GraphQL README (2026-11-22)
 
 Found while bringing nteljince's older GraphQL client up to the recipe: the README example still set a browser token. Removed those lines. `nextjs-marketing` keeps its own client with `setAuthToken`, so its README is right.

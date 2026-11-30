@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { WC_CONSUMER_KEY, WC_CONSUMER_SECRET } from './config'
+import { API_CONFIG, WC_CONSUMER_KEY, WC_CONSUMER_SECRET } from './config'
 
-const WC_API_URL = process.env.NEXT_PUBLIC_WP_API_URL || 'http://localhost:8080/wp-json/wc/v3'
+const WC_API_URL = API_CONFIG.woocommerce
 
 interface WooCommerceRequestConfig {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'

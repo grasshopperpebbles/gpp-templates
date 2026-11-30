@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { ArrowLeft, Bell, Mail, Smartphone, Save } from 'lucide-react'
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
 
 interface NotificationPreferences {
   priceDropNotificationsEnabled: boolean
@@ -37,7 +38,7 @@ export default function NotificationsPage() {
       setIsLoading(true)
 
       // Fetch user preferences from WooCommerce user meta
-      const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+      const response = await fetch(getGraphQLEndpoint(), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -96,7 +97,7 @@ export default function NotificationsPage() {
 
     try {
       // Save preferences to WooCommerce user meta
-      const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+      const response = await fetch(getGraphQLEndpoint(), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

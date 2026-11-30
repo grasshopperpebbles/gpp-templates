@@ -1,3 +1,5 @@
+import { getGraphQLEndpoint, getWooCommerceV3Base, getWordPressV2Base } from './wp-origin'
+
 // Environment configuration
 export const WC_CONSUMER_KEY = process.env.WC_CONSUMER_KEY || 'your_consumer_key_here'
 export const WC_CONSUMER_SECRET = process.env.WC_CONSUMER_SECRET || 'your_consumer_secret_here'
@@ -14,9 +16,9 @@ export const SITE_CONFIG = {
 }
 
 export const API_CONFIG = {
-  graphql: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql',
-  woocommerce: process.env.NEXT_PUBLIC_WP_API_URL || 'http://localhost:8080/wp-json/wc/v3',
-  wordpress: process.env.NEXT_PUBLIC_WP_API_URL?.replace('/wc/v3', '') || 'http://localhost:8080/wp-json/wp/v2',
+  graphql: getGraphQLEndpoint(),
+  woocommerce: getWooCommerceV3Base(),
+  wordpress: getWordPressV2Base(),
 }
 
 export const DEFAULT_CURRENCY = 'USD'

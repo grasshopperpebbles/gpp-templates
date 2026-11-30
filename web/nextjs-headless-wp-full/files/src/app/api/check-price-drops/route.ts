@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { getWishlist, updateWishlist, type WishlistItem } from '@/lib/customer-api'
 import { getAdminSettings } from '@/lib/admin-settings'
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
 
 // GraphQL query to get product prices
 const GET_PRODUCTS_PRICES = `
@@ -68,7 +69,7 @@ export async function GET() {
     const productIds = wishlist.map((item) => item.productId)
 
     // Fetch current prices from WooCommerce
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

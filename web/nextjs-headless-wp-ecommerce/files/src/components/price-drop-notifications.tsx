@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { X, TrendingDown } from 'lucide-react'
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
 
 interface PriceDrop {
   item: {
@@ -42,7 +43,7 @@ export function PriceDropNotifications() {
 
       if (data.enabled && data.priceDrops && data.priceDrops.length > 0) {
         // Check user preferences
-        const prefsResponse = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+        const prefsResponse = await fetch(getGraphQLEndpoint(), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

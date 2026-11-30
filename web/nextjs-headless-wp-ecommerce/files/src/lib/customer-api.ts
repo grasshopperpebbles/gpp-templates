@@ -1,4 +1,5 @@
 import { graphqlClient } from './graphql'
+import { getGraphQLEndpoint } from './wp-origin'
 
 // GraphQL Queries and Mutations for Customer Management
 
@@ -164,7 +165,7 @@ export interface CustomerData {
  */
 export async function getCustomer(customerId: number, authToken: string): Promise<CustomerData | null> {
   try {
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -261,7 +262,7 @@ export async function updateCustomerAddresses(
       country: addresses.shipping.country
     } : undefined
 
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -295,7 +296,7 @@ export async function updateCustomerAddresses(
  */
 export async function getWishlist(customerId: number, authToken: string): Promise<WishlistItem[]> {
   try {
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -341,7 +342,7 @@ export async function updateWishlist(
   authToken: string
 ): Promise<boolean> {
   try {
-    const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql', {
+    const response = await fetch(getGraphQLEndpoint(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

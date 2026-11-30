@@ -2,11 +2,12 @@
 // sitemap.xml built from WordPress posts, with URLs on this site. Added by `gpp add seo rank-math`.
 // WordPress permalinks match the Next.js routes, so a post's `uri` is its path here.
 import type { MetadataRoute } from 'next'
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
 
 export const revalidate = 3600
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '')
-const GRAPHQL_ENDPOINT = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql'
+const GRAPHQL_ENDPOINT = getGraphQLEndpoint()
 const PAGE_SIZE = 100
 const MAX_PAGES = 500 // 50,000 URLs, the sitemap protocol's limit for one file
 

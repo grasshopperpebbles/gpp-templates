@@ -10,6 +10,7 @@
 
 import { NextResponse } from 'next/server'
 import { sendEmail, isResendConfigured } from '@/lib/email/resend'
+import { getGraphQLEndpoint } from '@/lib/wp-origin'
 
 // Get email config from WordPress
 const GET_EMAIL_CONFIG = `
@@ -31,7 +32,7 @@ interface ContactFormData {
 async function getEmailConfig() {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/graphql',
+      getGraphQLEndpoint(),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

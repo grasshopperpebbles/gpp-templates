@@ -1,6 +1,10 @@
 
 ---
 
+### Headless WordPress address (2026-11-30)
+
+- [x] `wp-origin.ts` in `nextjs-headless-wp-full` and `nextjs-headless-wp-ecommerce`. Fallback 8081. Callers no longer hardcode 8080.
+
 ### electron-next-host final-review fixes (2026-11-22)
 
 - [x] Port check on every local address, visible CORS warning, `.env` port override, origin from the effective port, `--wait` for health, `will-redirect`, lint ignore for `.next-desktop`, and the Minor findings.
