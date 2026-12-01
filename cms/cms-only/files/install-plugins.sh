@@ -12,7 +12,7 @@ set -e
 #-------------------------------------------------------------------------------
 # Configuration from Environment Variables (with defaults)
 #-------------------------------------------------------------------------------
-SITE_URL="${SITE_URL:-http://localhost:8080}"
+SITE_URL="${SITE_URL:-http://localhost:8081}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:3000}"
 SITE_NAME="${SITE_NAME:-My Site}"
 SITE_TAGLINE="${SITE_TAGLINE:-Your content site}"

@@ -56,7 +56,7 @@ services:
       # Pass through to install-plugins.sh
       SITE_NAME: ${SITE_NAME:-My Store}
       SITE_TAGLINE: ${SITE_TAGLINE:-Your one-stop shop}
-      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      SITE_URL: ${SITE_URL:-http://localhost:${WP_PORT:-8081}}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
