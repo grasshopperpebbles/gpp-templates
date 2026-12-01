@@ -58,6 +58,8 @@ services:
       SITE_TAGLINE: ${SITE_TAGLINE:-Your one-stop shop}
       SITE_URL: ${SITE_URL:-http://localhost:${WP_PORT:-8081}}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      WC_CONSUMER_KEY: ${WC_CONSUMER_KEY:-}
+      WC_CONSUMER_SECRET: ${WC_CONSUMER_SECRET:-}
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}

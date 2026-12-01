@@ -554,25 +554,32 @@ echo ""
 echo "🔑 Creating WooCommerce API keys..."
 echo "==================================="
 
+# The pair comes from .env (gpp cms setup writes it there and into the frontend's .env.local).
+# WooCommerce looks a key up by wc_api_hash(key), so the key is stored hashed; the secret is never printed.
+# A "Local Development" key that doesn't match (an older raw row, or a new pair) is replaced.
 # wp eval + $wpdb, not "wp db query": the wordpress image has no mysql client, so "wp db query" fails there.
-API_KEY_EXISTS=$(wp eval 'global $wpdb; echo (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_api_keys WHERE description = \"Local Development\"" );' --allow-root --quiet 2>/dev/null | tail -n 1)
-API_KEY_EXISTS="${API_KEY_EXISTS:-0}"
-
-if [ "$API_KEY_EXISTS" = "0" ]; then
-    CONSUMER_KEY="ck_$(openssl rand -hex 20)"
-    CONSUMER_SECRET="cs_$(openssl rand -hex 20)"
-
-    GPP_CK="$CONSUMER_KEY" GPP_CS="$CONSUMER_SECRET" wp eval 'global $wpdb; $wpdb->insert( $wpdb->prefix . "woocommerce_api_keys", array( "user_id" => 1, "description" => "Local Development", "permissions" => "read_write", "consumer_key" => getenv( "GPP_CK" ), "consumer_secret" => getenv( "GPP_CS" ), "truncated_key" => substr( getenv( "GPP_CK" ), -7 ) ) );' --allow-root --quiet
-
-    echo "✅ WooCommerce API keys created:"
-    echo "   Consumer Key: $CONSUMER_KEY"
-    echo "   Consumer Secret: $CONSUMER_SECRET"
-    echo ""
-    echo "💡 Add these to your frontend/.env.local:"
-    echo "   WC_CONSUMER_KEY=$CONSUMER_KEY"
-    echo "   WC_CONSUMER_SECRET=$CONSUMER_SECRET"
+if [ -n "${WC_CONSUMER_KEY:-}" ] && [ -n "${WC_CONSUMER_SECRET:-}" ]; then
+    API_KEY_RESULT=$(GPP_CK="$WC_CONSUMER_KEY" GPP_CS="$WC_CONSUMER_SECRET" GPP_ADMIN="$ADMIN_USER" wp eval '
+        if ( ! function_exists( "wc_api_hash" ) ) { echo "no-woocommerce"; return; }
+        global $wpdb;
+        $table = $wpdb->prefix . "woocommerce_api_keys";
+        $key = getenv( "GPP_CK" );
+        $hash = wc_api_hash( $key );
+        if ( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE consumer_key = %s", $hash ) ) ) { echo "exists"; return; }
+        $wpdb->delete( $table, array( "description" => "Local Development" ) );
+        $user = get_user_by( "login", getenv( "GPP_ADMIN" ) );
+        $ok = $wpdb->insert( $table, array( "user_id" => $user ? $user->ID : 1, "description" => "Local Development", "permissions" => "read_write", "consumer_key" => $hash, "consumer_secret" => getenv( "GPP_CS" ), "truncated_key" => substr( $key, -7 ) ) );
+        echo $ok ? "created" : "failed";
+    ' --allow-root --quiet 2>/dev/null | tail -n 1)
+    case "$API_KEY_RESULT" in
+        created) echo "✅ WooCommerce API key stored (key ending ${WC_CONSUMER_KEY: -7}; the pair is in .env and the frontend's .env.local)" ;;
+        exists)  echo "✅ WooCommerce API key already stored (key ending ${WC_CONSUMER_KEY: -7})" ;;
+        *)       echo "⚠️  Could not store the WooCommerce API key (${API_KEY_RESULT:-no output}). Create one in WP Admin → WooCommerce → Settings → Advanced → REST API." >&2 ;;
+    esac
 else
-    echo "✅ WooCommerce API keys already exist"
+    echo "ℹ️  No WC_CONSUMER_KEY / WC_CONSUMER_SECRET in .env, so no API key was created."
+    echo "   Run gpp cms setup, or create one in WP Admin → WooCommerce → Settings → Advanced → REST API"
+    echo "   and put the pair in the frontend's .env.local."
 fi
 
 if [ "${#FAILED_PLUGINS[@]}" -gt 0 ]; then
@@ -606,7 +613,7 @@ echo "   🔑 Password: $ADMIN_PASSWORD"
 echo ""
 echo "📋 Next steps:"
 echo "   1. Start your Next.js frontend: cd frontend && npm install && npm run dev"
-echo "   2. Configure WooCommerce API keys in frontend/.env.local"
+echo "   2. Check WC_CONSUMER_KEY / WC_CONSUMER_SECRET in the frontend .env.local (gpp cms setup writes them)"
 echo "   3. Test GraphQL queries at ${SITE_URL}/graphql"
 echo ""
 echo "🎉 Happy coding!"
