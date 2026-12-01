@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { API_CONFIG, WC_CONSUMER_KEY, WC_CONSUMER_SECRET } from './config'
+import { wcAuth } from './wc-auth'
 
 const WC_API_URL = API_CONFIG.woocommerce
 
@@ -22,14 +23,13 @@ class WooCommerceAPI {
   private async request<T>(endpoint: string, config: WooCommerceRequestConfig = {}): Promise<T> {
     const { method = 'GET', body } = config
     
-    const url = new URL(`${this.baseURL}${endpoint}`)
-    url.searchParams.append('consumer_key', this.consumerKey)
-    url.searchParams.append('consumer_secret', this.consumerSecret)
+    const auth = wcAuth(`${this.baseURL}${endpoint}`, method, this.consumerKey, this.consumerSecret)
 
-    const response = await fetch(url.toString(), {
+    const response = await fetch(auth.url, {
       method,
       headers: {
         'Content-Type': 'application/json',
+        ...auth.headers,
       },
       body: body ? JSON.stringify(body) : undefined,
     })

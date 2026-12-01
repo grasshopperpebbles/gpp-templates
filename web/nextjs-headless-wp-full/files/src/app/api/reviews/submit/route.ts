@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { RateLimitPresets, getClientIdentifier, getRateLimitHeaders } from '@/lib/rate-limit'
 import { getWooCommerceV3Base } from '@/lib/wp-origin'
+import { wcAuth } from '@/lib/wc-auth'
 
 const WC_API_URL = getWooCommerceV3Base()
 const WC_CONSUMER_KEY = process.env.WC_CONSUMER_KEY || ''
@@ -83,16 +84,15 @@ export async function POST(request: NextRequest) {
       ? `${body.title}\n\n${body.content}`
       : body.content
 
-    // Build WooCommerce API URL with authentication
-    const url = new URL(`${WC_API_URL}/products/reviews`)
-    url.searchParams.append('consumer_key', WC_CONSUMER_KEY)
-    url.searchParams.append('consumer_secret', WC_CONSUMER_SECRET)
+    // Signed over http (local), Authorization header over https
+    const auth = wcAuth(`${WC_API_URL}/products/reviews`, 'POST', WC_CONSUMER_KEY, WC_CONSUMER_SECRET)
 
     // Submit review to WooCommerce
-    const response = await fetch(url.toString(), {
+    const response = await fetch(auth.url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...auth.headers,
       },
       body: JSON.stringify({
         product_id: body.productId,
