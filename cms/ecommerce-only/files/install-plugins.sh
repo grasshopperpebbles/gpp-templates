@@ -127,6 +127,37 @@ wp rewrite structure '/%postname%/' --hard --allow-root --quiet
 # Plugin Installation Helper
 #-------------------------------------------------------------------------------
 
+# A plugin's status: "active", "inactive", or empty when it isn't installed.
+# Exit codes aren't trusted here. The first WordPress load after some plugins are activated
+# (seen with WooCommerce, WP Mail SMTP, Variation Swatches) can end with exit 0 and no output
+# before WP-CLI runs its command, so "wp plugin is-installed" said yes for plugins that
+# weren't there, and the activate that followed failed and stopped the script under set -e.
+# The answer counts only when the marker shows WordPress loaded fully; otherwise retry.
+plugin_status() {
+    local out attempt
+    for attempt in 1 2 3; do
+        out=$(GPP_PLUGIN_SLUG="$1" wp eval '
+            require_once ABSPATH . "wp-admin/includes/plugin.php";
+            $slug = getenv( "GPP_PLUGIN_SLUG" ); $status = "";
+            foreach ( array_keys( get_plugins() ) as $file ) {
+                if ( dirname( $file ) === $slug || $file === $slug . ".php" ) { $status = is_plugin_active( $file ) ? "active" : "inactive"; break; }
+            }
+            echo "GPP_PLUGIN_STATUS:" . $status;
+        ' --allow-root 2>/dev/null)
+        if [[ "$out" == *"GPP_PLUGIN_STATUS:"* ]]; then
+            echo "${out##*GPP_PLUGIN_STATUS:}"
+            return 0
+        fi
+    done
+    echo "unknown"
+}
+
+# Activate an installed plugin; true only when its status says active afterwards.
+activate_plugin() {
+    wp plugin activate "$1" --allow-root --quiet >/dev/null 2>&1 || true
+    [ "$(plugin_status "$1")" = "active" ]
+}
+
 install_plugin() {
     local plugin_slug=$1
     local plugin_name=$2
@@ -134,25 +165,41 @@ install_plugin() {
 
     echo "📦 Installing $plugin_name..."
 
-    if wp plugin is-installed $plugin_slug --allow-root --quiet 2>/dev/null; then
-        if wp plugin is-active $plugin_slug --allow-root --quiet 2>/dev/null; then
-            echo "✅ $plugin_name is already installed and active"
-        else
-            wp plugin activate $plugin_slug --allow-root --quiet
-            echo "✅ $plugin_name activated"
-        fi
-    else
-        local install_cmd="wp plugin install $plugin_slug --activate --allow-root --quiet"
-        if [ -n "$version" ]; then
-            install_cmd="wp plugin install $plugin_slug --version=$version --activate --allow-root --quiet"
-        fi
+    local status
+    status=$(plugin_status "$plugin_slug")
+    if [ "$status" = "active" ]; then
+        echo "✅ $plugin_name is already installed and active"
+        return 0
+    fi
 
-        if $install_cmd; then
-            echo "✅ $plugin_name installed and activated"
-        else
+    if [ "$status" = "unknown" ]; then
+        echo "❌ Could not read the status of $plugin_name (WordPress didn't finish loading)"
+        FAILED_PLUGINS+=("$plugin_name")
+        return 0
+    fi
+
+    local done_msg="activated"
+    if [ -z "$status" ]; then
+        local install_cmd=(wp plugin install "$plugin_slug" --allow-root --quiet)
+        [ -n "$version" ] && install_cmd+=("--version=$version")
+        # Judge by the status, not the exit code; one retry covers an install whose load was cut short.
+        "${install_cmd[@]}" || true
+        if [ -z "$(plugin_status "$plugin_slug")" ]; then
+            "${install_cmd[@]}" || true
+        fi
+        if [ -z "$(plugin_status "$plugin_slug")" ]; then
             echo "❌ Failed to install $plugin_name"
             FAILED_PLUGINS+=("$plugin_name")
+            return 0
         fi
+        done_msg="installed and activated"
+    fi
+
+    if activate_plugin "$plugin_slug"; then
+        echo "✅ $plugin_name $done_msg"
+    else
+        echo "❌ $plugin_name is installed but did not activate"
+        FAILED_PLUGINS+=("$plugin_name")
     fi
 }
 
@@ -166,15 +213,19 @@ install_github_plugin() {
 
     echo "📦 Installing $plugin_name from GitHub..."
 
-    if wp plugin is-installed $plugin_slug --allow-root --quiet 2>/dev/null; then
-        if wp plugin is-active $plugin_slug --allow-root --quiet 2>/dev/null; then
-            echo "✅ $plugin_name is already installed and active"
-            return 0
-        else
-            wp plugin activate $plugin_slug --allow-root --quiet
+    local status
+    status=$(plugin_status "$plugin_slug")
+    if [ "$status" = "active" ]; then
+        echo "✅ $plugin_name is already installed and active"
+        return 0
+    elif [ -n "$status" ]; then
+        if activate_plugin "$plugin_slug"; then
             echo "✅ $plugin_name activated"
-            return 0
+        else
+            echo "❌ $plugin_name is installed but did not activate"
+            FAILED_PLUGINS+=("$plugin_name")
         fi
+        return 0
     fi
 
     local work_dir
@@ -238,7 +289,7 @@ install_github_plugin() {
     fi
 
     # Activate
-    if wp plugin activate "$plugin_slug" --allow-root --quiet 2>/dev/null; then
+    if activate_plugin "$plugin_slug"; then
         echo "✅ $plugin_name installed and activated"
     else
         echo "⚠️  $plugin_name installed but activation may require dependencies"
