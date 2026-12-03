@@ -334,7 +334,10 @@ if wp plugin is-installed rest-meta-for-rank-math --allow-root --quiet 2>/dev/nu
 fi
 
 # Security
-install_plugin "wordfence" "Wordfence Security"
+# Wordfence is not installed locally. It looks up the site host with the port included
+# (e.g. "localhost:8081"), Docker's DNS lets that lookup time out, and it never caches the
+# failure: about 16 s on every WordPress load. Install a security plugin on the server
+# instead (the deploy checklist lists it).
 install_plugin "akismet" "Akismet Anti-Spam"
 
 # Backup
