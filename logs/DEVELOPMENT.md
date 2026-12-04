@@ -1,6 +1,12 @@
 
 ---
 
+## Session: Express packs ESLint config and sqlite port (2026-11-24)
+
+Found in imajin (express-sqlite). All three Express packs had a `lint` script and ESLint 8 + @typescript-eslint 7 but no config. gpp-cli's generated CI runs `pnpm -r lint || true`, which hid it. `eslint:recommended` + `@typescript-eslint/recommended` gave 19 errors per pack: 15 `no-explicit-any` (now warn), 2 `no-namespace` on `declare global` (allowDeclarations), `_next` on the error handler (argsIgnorePattern `^_`), and one real `no-case-declarations` (braced). The sqlite pack is the only one that passes a host to `listen`, so only it hit the string-port overload error.
+
+Checked by copying each pack's `files/` to a scratch folder: `npm install`, then `npm run lint` (exit 0), `npm run build` (exit 0) and `npm test` (5 files, 90 tests) in all three. `gpp template validate` VALID for each.
+
 ## Session: headless WordPress address (2026-11-30)
 
 The two Next.js WordPress packs hardcoded port 8080. The CMS packs publish WordPress on 8081. `next_to_wordpress` already writes `NEXT_PUBLIC_WORDPRESS_URL` and the GraphQL URL at the real CMS port, and does not write `NEXT_PUBLIC_WP_API_URL` (that write is in gpp-cli). `wp-origin.ts` prefers those env vars and falls back to 8081. A subdirectory prefix on `NEXT_PUBLIC_WP_API_URL` is kept. The Strapi pack's leftover WooCommerce config lines were left alone. The template middleware CSP was left alone; it does not list a WordPress origin.

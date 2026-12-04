@@ -1,6 +1,10 @@
 
 ---
 
+## Pack scripts must run on a fresh copy (2026-11-24)
+
+- A pack's `lint`, `build` and `test` scripts are part of what it ships. The Express packs shipped a `lint` with no config and a sqlite build that failed, and nobody noticed: CI swallows lint, and nothing built a fresh copy. Check a changed pack by installing its `files/` in a scratch folder and running every script.
+
 ## Headless WordPress address comes from env (2026-11-30)
 
 - One helper in the two WordPress web packs. Fallback port is 8081 because that is the CMS compose default. 8080 was the old template guess and misses a default shop.

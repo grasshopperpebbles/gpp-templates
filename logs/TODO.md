@@ -1,6 +1,12 @@
 
 ---
 
+### Express packs lint and build on a fresh copy (2026-11-24)
+
+- [x] `.eslintrc.cjs` in express, express-mysql, express-sqlite; `npm run lint` passes (0 errors). express-sqlite build fixed (numeric `API_PORT`).
+- [ ] The 15 `no-explicit-any` warnings per pack (error handler, validation middleware, auth): type them, then make the rule an error.
+- [ ] Nothing builds a fresh copy of each pack in CI; that is how both problems shipped.
+
 ### Headless WordPress address (2026-11-30)
 
 - [x] `wp-origin.ts` in `nextjs-headless-wp-full` and `nextjs-headless-wp-ecommerce`. Fallback 8081. Callers no longer hardcode 8080.

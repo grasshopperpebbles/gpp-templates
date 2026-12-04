@@ -1,6 +1,12 @@
 
 ---
 
+## [Unreleased] - 2026-11-24 - Express packs: ESLint config, sqlite listen port
+
+- **Fixed:** `express`, `express-mysql`, `express-sqlite` ship `.eslintrc.cjs`. `npm run lint` used to stop with "ESLint couldn't find a configuration file". It now passes with 0 errors (15 `no-explicit-any` warnings).
+- **Fixed:** braces around the `P2002` case in `error-handler.middleware.ts` (`no-case-declarations`), all three packs.
+- **Fixed:** `express-sqlite` `npm run build` failed (TS2769): `listen(PORT, HOST, cb)` got `API_PORT` as a string. It is now a number; `API_PORT=0` still means any free port.
+
 ## [Unreleased] - 2026-11-30 - headless WordPress address
 
 - **Changed:** `web/nextjs-headless-wp-full` and `web/nextjs-headless-wp-ecommerce` read the WordPress address from `src/lib/wp-origin.ts`. It uses `NEXT_PUBLIC_WP_API_URL`, then `NEXT_PUBLIC_WORDPRESS_URL`, then the GraphQL endpoint's origin. The fallback is `http://localhost:8081`, the CMS pack's `WP_PORT` default, instead of 8080. `API_CONFIG`, WooCommerce, reviews, GraphQL callers, `warm-cache.mjs`, and `images.remotePatterns` use it. The Strapi pack is unchanged.
