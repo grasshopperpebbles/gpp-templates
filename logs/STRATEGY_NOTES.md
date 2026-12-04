@@ -1,6 +1,10 @@
 
 ---
 
+## Gate what passes, track the rest (2026-12-04)
+
+- Turning on a check that 26 of 38 packs fail would leave CI red and ignored. The 12 passing packs gate now, so they can't regress; the 26 run in the open as known failures and move to gated one at a time as they're fixed. The list is the backlog.
+
 ## `unknown` and narrow, not `any`, in pack code (2026-12-04)
 
 - Pack code is what new projects copy, so a lint rule the pack only warns about teaches projects to ignore it. The Express packs now type their middleware and make `no-explicit-any` an error.

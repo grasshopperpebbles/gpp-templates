@@ -1,6 +1,11 @@
 
 ---
 
+## [Unreleased] - 2026-12-04 - CI checks every Node pack on a fresh copy
+
+- **Added:** `scripts/check-pack.sh <pack>` copies a pack's `files/` to a fresh folder, fills `{{PROJECT_SLUG}}`, `{{GPP_APP_KEY_PREFIX}}` and `{{PROJECT_DB_SNAKE}}`, installs, then runs whichever of lint, type-check, build and test it defines.
+- **Added:** `.github/workflows/packs.yml` runs it for every Node pack (38). 12 packs that pass today gate the workflow; the 26 in `scripts/packs-known-failing.txt` run without blocking and say when they start passing.
+
 ## [Unreleased] - 2026-12-04 - Express packs: no `any`
 
 - **Changed:** `express`, `express-mysql`, `express-sqlite` middleware is typed: the error handler reads a `HandledError` and builds an `ErrorResponse`, `ApiError.details` is `unknown`, auth uses `jwt.JwtPayload` and narrows caught errors, validation casts to `Request['query']`/`Request['params']`. `@typescript-eslint/no-explicit-any` is now an error. `npm run lint` reports nothing.

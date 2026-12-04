@@ -1,6 +1,10 @@
 
 ---
 
+## Session: CI for Node packs (2026-12-04)
+
+Measured first: all 38 Node packs through `check-pack.sh` locally (~5 min, 6 at a time). 11 passed; tauri passed once placeholders were filled. The other 26 fail for pack reasons, not the harness (rerun 3 at a time, same result): npm `edgesOut` crash on install (electron, electron-next-host, chrome-mv3), ERESOLVE peer conflicts (strapi-dev, 3 sveltekit-headless-wp), lint errors (`no-require-imports` in `scripts/ensure-port.cjs`, unused vars, a `.eslintrc` under ESLint 9 in sveltekit), and build errors (missing `tailwindcss-animate`, `@/store/cart` in the WordPress Next packs, sveltekit prerender, sanity `react/jsx-runtime`). Some build errors may come from what gpp adds at scaffold time rather than the pack; check each while fixing it. Workflow: a `list` job splits packs into gated and tracked (`comm` against the known-failing list); tracked jobs use job-level `continue-on-error` and post a notice when one passes.
+
 ## Session: Express packs without `any` (2026-12-04)
 
 The 14 `no-explicit-any` warnings per pack were all in middleware (error handler 6, auth 4, validation 4); error-handler and validation are identical across the three packs, auth differs only in the sqlite `role: string`. `errorHandler(error: HandledError, …)` keeps the old property reads (all optional fields); the body-parser check guards `type` before `Set.has`. `optionalAuthenticate` reads the token as `JwtPayload` (a string payload becomes `{}`, so no user, same as before). Rule raised to error. Checked on fresh copies in a scratch folder: `npm install`, lint (0 problems), build, `npm test` (90 tests) for all three; `gpp template validate` VALID.

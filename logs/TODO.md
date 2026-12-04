@@ -5,7 +5,9 @@
 
 - [x] `.eslintrc.cjs` in express, express-mysql, express-sqlite; `npm run lint` passes (0 errors). express-sqlite build fixed (numeric `API_PORT`).
 - [x] The `no-explicit-any` warnings per pack (error handler, validation middleware, auth): typed, rule is an error (2026-12-04).
-- [ ] Nothing builds a fresh copy of each pack in CI; that is how both problems shipped.
+- [x] CI builds a fresh copy of each Node pack (`.github/workflows/packs.yml`, 2026-12-04).
+- [ ] Fix the 26 packs in `scripts/packs-known-failing.txt`, removing each from the list as it passes: install (electron, electron-next-host, chrome-mv3 npm crash; strapi-dev and sveltekit-headless-wp-* peer conflicts), lint (nextjs packs, sveltekit-landing/marketing/webapp), build (nextjs headless + app-landing + marketing, sveltekit devtool/headless-sanity/storyblok/landing/marketing, sanity-dev).
+- [ ] Non-Node packs (fastapi, go-http, rust-axum, python, wordpress cms) have no fresh-copy check yet.
 
 ### Headless WordPress address (2026-11-30)
 

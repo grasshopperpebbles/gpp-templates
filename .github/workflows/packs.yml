@@ -1,0 +1,72 @@
+name: Packs
+
+# Each Node pack is checked the way a new project gets it: files/ copied to a fresh folder,
+# installed, then lint, type-check, build and test (whichever the pack defines).
+# Packs listed in scripts/packs-known-failing.txt run too but don't fail the workflow.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      gated: ${{ steps.list.outputs.gated }}
+      tracked: ${{ steps.list.outputs.tracked }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          all=$(find . -path ./node_modules -prune -o -path '*/files/package.json' -print \
+            | sed 's#^\./##; s#/files/package.json$##' | sort)
+          known=$(grep -vE '^\s*(#|$)' scripts/packs-known-failing.txt | sort)
+          gated=$(comm -23 <(echo "$all") <(echo "$known") | jq -R . | jq -sc 'map(select(length > 0))')
+          tracked=$(comm -12 <(echo "$all") <(echo "$known") | jq -R . | jq -sc 'map(select(length > 0))')
+          echo "gated=$gated" >> "$GITHUB_OUTPUT"
+          echo "tracked=$tracked" >> "$GITHUB_OUTPUT"
+          echo "Gated: $gated"
+          echo "Tracked (non-blocking): $tracked"
+
+  gated:
+    needs: list
+    name: ${{ matrix.pack }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJson(needs.list.outputs.gated) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: scripts/check-pack.sh "${{ matrix.pack }}" "$RUNNER_TEMP"
+
+  tracked:
+    needs: list
+    if: needs.list.outputs.tracked != '[]'
+    name: ${{ matrix.pack }} (known failing)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJson(needs.list.outputs.tracked) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          if scripts/check-pack.sh "${{ matrix.pack }}" "$RUNNER_TEMP"; then
+            echo "::notice title=${{ matrix.pack }} passes now::Remove it from scripts/packs-known-failing.txt so CI gates it."
+          else
+            echo "::warning title=${{ matrix.pack }} still fails::Listed in scripts/packs-known-failing.txt."
+            exit 1
+          fi

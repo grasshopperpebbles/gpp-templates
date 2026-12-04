@@ -1,0 +1,28 @@
+# Node packs that fail scripts/check-pack.sh today (2026-12-04). CI runs them without blocking.
+# Fix a pack, then remove it here so CI gates it.
+cms/sanity-dev
+cms/strapi-dev
+desktop/electron
+desktop/electron-next-host
+extension/chrome-mv3
+web/nextjs-admin-dashboard
+web/nextjs-app-landing
+web/nextjs-devtool-site
+web/nextjs-headless-sanity
+web/nextjs-headless-storyblok
+web/nextjs-headless-strapi
+web/nextjs-headless-wp-cms
+web/nextjs-headless-wp-ecommerce
+web/nextjs-headless-wp-full
+web/nextjs-marketing
+web/nextjs-saas-dashboard
+web/nextjs-webapp
+web/sveltekit-devtool-site
+web/sveltekit-headless-sanity
+web/sveltekit-headless-storyblok
+web/sveltekit-headless-wp-cms
+web/sveltekit-headless-wp-ecommerce
+web/sveltekit-headless-wp-full
+web/sveltekit-landing
+web/sveltekit-marketing
+web/sveltekit-webapp
