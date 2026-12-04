@@ -1,6 +1,10 @@
 
 ---
 
+## List a framework's peers as dependencies (2026-12-04)
+
+- A pack should install and build on its own; relying on npm's peer auto-install left sanity-dev unable to resolve React. Packs list the peers their framework needs directly, as the framework's own starter does.
+
 ## Gate what passes, track the rest (2026-12-04)
 
 - Turning on a check that 26 of 38 packs fail would leave CI red and ignored. The 12 passing packs gate now, so they can't regress; the 26 run in the open as known failures and move to gated one at a time as they're fixed. The list is the backlog.

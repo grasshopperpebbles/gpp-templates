@@ -10,7 +10,10 @@
   },
   "dependencies": {
     "sanity": "^3.0.0",
-    "@sanity/vision": "^3.0.0"
+    "@sanity/vision": "^3.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "styled-components": "^6.1.15"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^3.0.0",
@@ -18,4 +21,3 @@
     "typescript": "^5.0.0"
   }
 }
-

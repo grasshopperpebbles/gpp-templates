@@ -1,6 +1,10 @@
 
 ---
 
+## [Unreleased] - 2026-12-04 - sanity-dev builds
+
+- **Fixed:** `cms/sanity-dev` lists Sanity Studio's peer dependencies (`react`, `react-dom` ^19, `styled-components` ^6.1.15); `sanity build` failed with "Cannot find module 'react/jsx-runtime'". Removed from `scripts/packs-known-failing.txt`, so CI gates it (13 gated, 25 tracked).
+
 ## [Unreleased] - 2026-12-04 - CI checks every Node pack on a fresh copy
 
 - **Added:** `scripts/check-pack.sh <pack>` copies a pack's `files/` to a fresh folder, fills `{{PROJECT_SLUG}}`, `{{GPP_APP_KEY_PREFIX}}` and `{{PROJECT_DB_SNAKE}}`, installs, then runs whichever of lint, type-check, build and test it defines.

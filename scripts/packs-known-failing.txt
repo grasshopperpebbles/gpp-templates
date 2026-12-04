@@ -1,6 +1,5 @@
 # Node packs that fail scripts/check-pack.sh today (2026-12-04). CI runs them without blocking.
 # Fix a pack, then remove it here so CI gates it.
-cms/sanity-dev
 cms/strapi-dev
 desktop/electron
 desktop/electron-next-host

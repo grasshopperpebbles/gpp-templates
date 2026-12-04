@@ -1,6 +1,10 @@
 
 ---
 
+## Session: sanity-dev pack (2026-12-04)
+
+First of the 26 known-failing packs. `sanity@^3` (3.99.0) and `@sanity/vision` declare react/react-dom `^18 || ^19` and styled-components `^6.1.15` as peers; npm 10 installs peers but `sanity build` still could not resolve `react/jsx-runtime` from the studio, so they're now direct dependencies (as Sanity's own starter has them). `scripts/check-pack.sh cms/sanity-dev`: install ok, build ok. gpp-cli doesn't bundle this pack, so no re-sync.
+
 ## Session: CI for Node packs (2026-12-04)
 
 Measured first: all 38 Node packs through `check-pack.sh` locally (~5 min, 6 at a time). 11 passed; tauri passed once placeholders were filled. The other 26 fail for pack reasons, not the harness (rerun 3 at a time, same result): npm `edgesOut` crash on install (electron, electron-next-host, chrome-mv3), ERESOLVE peer conflicts (strapi-dev, 3 sveltekit-headless-wp), lint errors (`no-require-imports` in `scripts/ensure-port.cjs`, unused vars, a `.eslintrc` under ESLint 9 in sveltekit), and build errors (missing `tailwindcss-animate`, `@/store/cart` in the WordPress Next packs, sveltekit prerender, sanity `react/jsx-runtime`). Some build errors may come from what gpp adds at scaffold time rather than the pack; check each while fixing it. First CI run: 11 of 12 gated passed; `desktop/tauri` failed only on Linux (`cargo test` needs GTK/WebKit: `glib-2.0` not found), so the workflow installs Tauri's Linux system libraries for that pack. Workflow: a `list` job splits packs into gated and tracked (`comm` against the known-failing list); tracked jobs use job-level `continue-on-error` and post a notice when one passes.
