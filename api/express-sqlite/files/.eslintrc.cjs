@@ -15,7 +15,7 @@ module.exports = {
     '@typescript-eslint/no-namespace': ['error', { allowDeclarations: true }],
     // Express needs all four parameters on an error handler, so `_next` stays unused.
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-    // Shown, not fatal: the error handler and validation middleware still use `any`.
-    '@typescript-eslint/no-explicit-any': 'warn',
+    // Type it, or use `unknown` and narrow.
+    '@typescript-eslint/no-explicit-any': 'error',
   },
 };

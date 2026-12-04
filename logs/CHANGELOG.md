@@ -1,6 +1,10 @@
 
 ---
 
+## [Unreleased] - 2026-12-04 - Express packs: no `any`
+
+- **Changed:** `express`, `express-mysql`, `express-sqlite` middleware is typed: the error handler reads a `HandledError` and builds an `ErrorResponse`, `ApiError.details` is `unknown`, auth uses `jwt.JwtPayload` and narrows caught errors, validation casts to `Request['query']`/`Request['params']`. `@typescript-eslint/no-explicit-any` is now an error. `npm run lint` reports nothing.
+
 ## [Unreleased] - 2026-11-24 - Express packs: ESLint config, sqlite listen port
 
 - **Fixed:** `express`, `express-mysql`, `express-sqlite` ship `.eslintrc.cjs`. `npm run lint` used to stop with "ESLint couldn't find a configuration file". It now passes with 0 errors (15 `no-explicit-any` warnings).

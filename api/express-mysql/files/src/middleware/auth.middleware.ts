@@ -12,7 +12,7 @@ declare global {
         userId: string;
         /** Loaded from the database on every request, never taken from the token. */
         role: Role;
-        [key: string]: any;
+        [key: string]: unknown;
       };
     }
   }
@@ -89,14 +89,15 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
     const token = authHeader.substring(7); // Remove "Bearer " prefix
     const secret = getJwtSecret();
 
-    let decoded: any;
+    let decoded: string | jwt.JwtPayload;
     try {
       decoded = jwt.verify(token, secret);
-    } catch (error: any) {
-      if (error.name === 'TokenExpiredError') {
+    } catch (error) {
+      const name = error instanceof Error ? error.name : '';
+      if (name === 'TokenExpiredError') {
         throw new ApiError(401, 'Token has expired');
       }
-      if (error.name === 'JsonWebTokenError') {
+      if (name === 'JsonWebTokenError') {
         throw new ApiError(401, 'Invalid token');
       }
       throw error;
@@ -143,8 +144,9 @@ export async function optionalAuthenticate(req: Request, _res: Response, next: N
     const token = authHeader.substring(7);
 
     try {
-      const decoded = jwt.verify(token, getJwtSecret()) as any;
-      const userId = typeof decoded === 'object' ? decoded.sub || decoded.userId || decoded.id : undefined;
+      const verified = jwt.verify(token, getJwtSecret());
+      const decoded: jwt.JwtPayload = typeof verified === 'object' ? verified : {};
+      const userId = decoded.sub || decoded.userId || decoded.id;
       const user = typeof userId === 'string' && decoded.type !== 'refresh'
         ? await prisma.user.findUnique({ where: { id: userId }, select: { id: true, role: true } })
         : null;

@@ -1,6 +1,10 @@
 
 ---
 
+## `unknown` and narrow, not `any`, in pack code (2026-12-04)
+
+- Pack code is what new projects copy, so a lint rule the pack only warns about teaches projects to ignore it. The Express packs now type their middleware and make `no-explicit-any` an error.
+
 ## Pack scripts must run on a fresh copy (2026-11-24)
 
 - A pack's `lint`, `build` and `test` scripts are part of what it ships. The Express packs shipped a `lint` with no config and a sqlite build that failed, and nobody noticed: CI swallows lint, and nothing built a fresh copy. Check a changed pack by installing its `files/` in a scratch folder and running every script.

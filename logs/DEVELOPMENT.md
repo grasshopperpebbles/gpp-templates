@@ -1,6 +1,10 @@
 
 ---
 
+## Session: Express packs without `any` (2026-12-04)
+
+The 14 `no-explicit-any` warnings per pack were all in middleware (error handler 6, auth 4, validation 4); error-handler and validation are identical across the three packs, auth differs only in the sqlite `role: string`. `errorHandler(error: HandledError, …)` keeps the old property reads (all optional fields); the body-parser check guards `type` before `Set.has`. `optionalAuthenticate` reads the token as `JwtPayload` (a string payload becomes `{}`, so no user, same as before). Rule raised to error. Checked on fresh copies in a scratch folder: `npm install`, lint (0 problems), build, `npm test` (90 tests) for all three; `gpp template validate` VALID.
+
 ## Session: Express packs ESLint config and sqlite port (2026-11-24)
 
 Found in imajin (express-sqlite). All three Express packs had a `lint` script and ESLint 8 + @typescript-eslint 7 but no config. gpp-cli's generated CI runs `pnpm -r lint || true`, which hid it. `eslint:recommended` + `@typescript-eslint/recommended` gave 19 errors per pack: 15 `no-explicit-any` (now warn), 2 `no-namespace` on `declare global` (allowDeclarations), `_next` on the error handler (argsIgnorePattern `^_`), and one real `no-case-declarations` (braced). The sqlite pack is the only one that passes a host to `listen`, so only it hit the string-port overload error.

@@ -16,9 +16,9 @@ export function validate(schema: ZodType, source: 'body' | 'query' | 'params' = 
       if (source === 'body') {
         req.body = validated;
       } else if (source === 'query') {
-        req.query = validated as any;
+        req.query = validated as Request['query'];
       } else {
-        req.params = validated as any;
+        req.params = validated as Request['params'];
       }
       
       next();
@@ -53,10 +53,10 @@ export function validateMultiple(validators: {
         req.body = validators.body.parse(req.body);
       }
       if (validators.query) {
-        req.query = validators.query.parse(req.query) as any;
+        req.query = validators.query.parse(req.query) as Request['query'];
       }
       if (validators.params) {
-        req.params = validators.params.parse(req.params) as any;
+        req.params = validators.params.parse(req.params) as Request['params'];
       }
       next();
     } catch (error) {

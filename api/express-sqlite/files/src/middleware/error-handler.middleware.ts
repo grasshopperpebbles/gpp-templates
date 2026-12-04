@@ -18,7 +18,7 @@ export class ApiError extends Error {
   constructor(
     public statusCode: number,
     public message: string,
-    public details?: any
+    public details?: unknown
   ) {
     super(message);
     this.name = 'ApiError';
@@ -35,9 +35,35 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
 }
 
 /**
+ * What the error handler reads from an error. Anything can be thrown, so every field is optional.
+ */
+interface HandledError {
+  name?: string;
+  message?: string;
+  stack?: string;
+  /** body-parser's error type, e.g. 'entity.parse.failed'. */
+  type?: string;
+  status?: number;
+  statusCode?: number;
+  errors?: unknown;
+  details?: unknown;
+}
+
+interface ErrorResponse {
+  success: false;
+  error: {
+    message: string;
+    statusCode: number;
+    requestId?: string;
+    details?: unknown;
+    stack?: string[];
+  };
+}
+
+/**
  * Transform Prisma errors into user-friendly messages
  */
-function handlePrismaError(error: any): { statusCode: number; message: string; details?: any } {
+function handlePrismaError(error: unknown): { statusCode: number; message: string; details?: Record<string, unknown> } {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     switch (error.code) {
       case 'P2002': {
@@ -135,7 +161,7 @@ const BODY_PARSER_ERROR_TYPES = new Set([
  * Error handler middleware - should be mounted LAST after all routes
  */
 export function errorHandler(
-  error: any,
+  error: HandledError,
   req: Request,
   res: Response,
   _next: NextFunction
@@ -143,11 +169,11 @@ export function errorHandler(
   // Default error values
   let statusCode = 500;
   let message = 'An unexpected error occurred';
-  let details: any = undefined;
+  let details: unknown = undefined;
 
   // Body-parser errors (malformed JSON, body too large, bad encoding): a clean 4xx
   // without the parser's internal message.
-  if (BODY_PARSER_ERROR_TYPES.has(error?.type)) {
+  if (error?.type !== undefined && BODY_PARSER_ERROR_TYPES.has(error.type)) {
     statusCode = typeof error.status === 'number' ? error.status : 400;
     message = error.type === 'entity.parse.failed'
       ? 'Malformed JSON in request body'
@@ -221,7 +247,7 @@ export function errorHandler(
   }
 
   // Build response
-  const response: any = {
+  const response: ErrorResponse = {
     success: false,
     error: {
       message,
@@ -263,7 +289,7 @@ export function notFoundHandler(req: Request, res: Response) {
  * Helper to create async route handlers that catch errors
  */
 export function asyncHandler(
-  fn: (req: Request, res: Response, next: NextFunction) => Promise<any>
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>
 ) {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);
