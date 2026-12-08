@@ -1,36 +1,46 @@
 {
   "name": "rust-axum",
   "displayName": "Rust Axum API",
-  "description": "Rust REST API template using Axum web framework with Tokio async runtime. Production-ready with error handling, middleware, and Docker support.",
+  "description": "Rust REST API on Axum 0.8 and Tokio with tracing logs, graceful shutdown, a Postgres item store (sqlx, embedded migrations) with an in-memory fallback, optional Redis cache, in-process HTTP tests and a non-root cargo-chef Docker image.",
   "platform": "api",
   "runtime": "rust",
   "dependencies": {
     "requires": [],
     "requiresVariant": null,
-    "optional": ["database/postgres", "database/mysql"]
+    "optional": [
+      "database/postgres"
+    ]
   },
   "features": {
     "included": [
-      "Axum 0.7 web framework",
-      "Tokio async runtime",
-      "Serde JSON serialization",
-      "Tower middleware stack",
-      "Structured error handling",
-      "Environment configuration",
-      "Health check endpoint",
-      "CORS support",
-      "Request logging/tracing",
-      "Docker + docker-compose",
-      "Multi-stage Dockerfile"
+      "Axum 0.8 web framework on the Tokio async runtime",
+      "Structured logging (tracing, JSON or text)",
+      "Graceful shutdown (SIGINT / SIGTERM)",
+      "Environment configuration (SERVER_ADDR, CORS_ORIGINS, DATABASE_URL, DATABASE_QUERY_TIMEOUT, REDIS_URL, LOG_LEVEL, LOG_FORMAT)",
+      "Liveness check (/health) and readiness check that pings Postgres (/ready)",
+      "CORS middleware (CORS_ORIGINS)",
+      "Request tracing middleware",
+      "Example CRUD endpoints behind an ItemStore trait",
+      "Postgres item store on sqlx (runtime queries, no build-time database) when DATABASE_URL is set; in-memory store otherwise",
+      "Embedded SQL migrations applied on startup (sqlx migrate, advisory lock)",
+      "Redis cache via REDIS_URL with in-memory fallback",
+      "Dockerfile (cargo-chef cached build on rust:1.95, debian:bookworm-slim runtime, non-root, healthcheck via `server --healthcheck` on the SERVER_ADDR port)",
+      "In-process HTTP tests, cargo clippy -D warnings (make test / make test-docker); Postgres store tests when TEST_DATABASE_URL is set (make test-db)",
+      "Makefile with common targets"
     ],
     "excluded": [
-      "Database ORM (add SQLx or Diesel separately)",
+      "Migration tooling beyond the embedded runner (no down migrations; add sqlx-cli if you need them)",
       "Authentication (add separately)",
-      "OpenAPI/Swagger docs (add utoipa separately)"
+      "OpenAPI/Swagger docs (add utoipa separately)",
+      "Pack-level docker-compose.yml (gpp's root compose runs the API, database and Redis)"
     ]
   },
   "homepageType": "api",
   "routes": {
+    "api": [
+      "/api",
+      "/api/v1"
+    ],
     "shared": []
   }
 }
