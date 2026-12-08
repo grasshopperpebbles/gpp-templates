@@ -1,6 +1,11 @@
 
 ---
 
+### gp-youtube (2026-12-07)
+
+- [x] Plugin in all four WordPress packs. Opt-in per post type. Parser test passes.
+- [x] Commit this branch. gpp-cli syncs from this commit (`templates:sync --verify` there).
+
 ### Express packs lint and build on a fresh copy (2026-11-24)
 
 - [x] `.eslintrc.cjs` in express, express-mysql, express-sqlite; `npm run lint` passes (0 errors). express-sqlite build fixed (numeric `API_PORT`).

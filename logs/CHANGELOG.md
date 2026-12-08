@@ -1,6 +1,10 @@
 
 ---
 
+## [Unreleased] - 2026-12-07 - gp-youtube
+
+- **Added:** `gp-youtube` in all four WordPress packs (`cms-only`, `cms-ecommerce`, `ecommerce-cms`, `ecommerce-only`). Paste a YouTube URL on a post type another plugin opts in. REST and WPGraphQL return `videoId`, `embedUrl`, `watchUrl`, `thumbnailUrl`, and `valid`. Parser checks: `php tests/parse.test.php` prints `ok`.
+
 ## [Unreleased] - 2026-12-04 - sanity-dev builds
 
 - **Fixed:** `cms/sanity-dev` lists Sanity Studio's peer dependencies (`react`, `react-dom` ^19, `styled-components` ^6.1.15); `sanity build` failed with "Cannot find module 'react/jsx-runtime'". Removed from `scripts/packs-known-failing.txt`, so CI gates it (13 gated, 25 tracked).

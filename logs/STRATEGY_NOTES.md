@@ -1,6 +1,10 @@
 
 ---
 
+## A YouTube URL is a field, not a post type (2026-12-07)
+
+- The reusable piece is parsing a pasted URL into id, embed, watch, and thumbnail, then hanging that on whatever post type asks for it. The map (film plus interactive route) stays in the site. One featured video in site settings does not cover a video per route.
+
 ## List a framework's peers as dependencies (2026-12-04)
 
 - A pack should install and build on its own; relying on npm's peer auto-install left sanity-dev unable to resolve React. Packs list the peers their framework needs directly, as the framework's own starter does.

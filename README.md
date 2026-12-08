@@ -30,6 +30,7 @@ All WordPress CMS variants include bundled custom plugins in `wp-content/plugins
 - **gp-featured-items** — curate featured content sections (ACF relationship field + GraphQL)
 - **gp-headless-config** — expose GA4, Sentry, CloudWatch, Resend settings via GraphQL
 - **gp-hero-slider** — rotating hero images for blog homepages (ACF fields + GraphQL)
+- **gp-youtube** — paste a YouTube URL on any post type; REST and GraphQL return the video id, embed URL, watch URL, and thumbnail
 - **gp-most-popular** — track and expose most-viewed posts via GraphQL
 - **gp-social-poster** — auto-post to social platforms on publish
 

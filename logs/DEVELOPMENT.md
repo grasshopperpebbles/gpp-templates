@@ -1,6 +1,10 @@
 
 ---
 
+## Session: gp-youtube (2026-12-07)
+
+A route on expatmusings will carry one YouTube film and, later, an interactive map of the same route. The film link is a shared need, so it is a plugin rather than a field on a map post type that does not exist yet. `gp_youtube_from_url()` has no WordPress calls. `gp_youtube_attach()` (or the `gp_youtube_post_types` filter) adds the meta box, post meta, a read-only REST object, and a GraphQL field when WPGraphQL is active. An unrecognized URL is stored and reported `valid: false`. Copied by hand into the four WordPress packs (nothing checks those copies stay identical). `php -l` clean; `php tests/parse.test.php` prints `ok`.
+
 ## Session: sanity-dev pack (2026-12-04)
 
 First of the 26 known-failing packs. `sanity@^3` (3.99.0) and `@sanity/vision` declare react/react-dom `^18 || ^19` and styled-components `^6.1.15` as peers; npm 10 installs peers but `sanity build` still could not resolve `react/jsx-runtime` from the studio, so they're now direct dependencies (as Sanity's own starter has them). `scripts/check-pack.sh cms/sanity-dev`: install ok, build ok. gpp-cli doesn't bundle this pack, so no re-sync.
