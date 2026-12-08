@@ -1,19 +1,21 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use api::api::{router, AppState};
+use api::api::{router_with_timeouts, AppState};
 use api::cache::Cache;
 use api::config::Config;
 use api::healthcheck;
 use api::item::postgres::PostgresStore;
 use api::item::{ItemStore, MemoryStore};
 use tokio::net::TcpListener;
-use tower_http::timeout::TimeoutLayer;
 use tracing_subscriber::EnvFilter;
 
 /// Startup limit for the database: compose starts the API once Postgres is
 /// healthy, so this only matters when it is slow or down.
 const DB_CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// How long in-flight requests get to finish after a shutdown signal.
+const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[tokio::main]
 async fn main() {
@@ -40,7 +42,7 @@ async fn main() {
     );
 
     // Cache: Redis when REDIS_URL is set and reachable, in-memory otherwise.
-    let _cache = Cache::init(cfg.redis_url.as_deref()).await;
+    let cache = Arc::new(Cache::init(cfg.redis_url.as_deref()).await);
 
     // Item store: Postgres when DATABASE_URL is set, memory otherwise. A set
     // but unreachable DATABASE_URL is an error, not a silent fallback to memory.
@@ -51,7 +53,8 @@ async fn main() {
             Arc::new(MemoryStore::new())
         }
         Some(url) => {
-            let connect = PostgresStore::connect(url, cfg.database_query_timeout);
+            let connect =
+                PostgresStore::connect(url, cfg.database_query_timeout, DB_CONNECT_TIMEOUT);
             match tokio::time::timeout(DB_CONNECT_TIMEOUT, connect).await {
                 Ok(Ok(store)) => {
                     tracing::info!("using Postgres item store");
@@ -67,14 +70,18 @@ async fn main() {
 
     let state = AppState {
         items,
+        cache,
         // Replaced with the platform name when the pack is scaffolded.
         service: "{{PLATFORM_SLUG}}".into(),
     };
-    // The write timeout bounds the whole request; slow requests get 408.
-    let app = router(state, &cfg.cors_origins).layer(TimeoutLayer::with_status_code(
-        axum::http::StatusCode::REQUEST_TIMEOUT,
+    // The read timeout bounds the request body, the write timeout the whole
+    // request; slow requests get 408.
+    let app = router_with_timeouts(
+        state,
+        &cfg.cors_origins,
+        cfg.read_timeout,
         cfg.write_timeout,
-    ));
+    );
 
     let addr = if cfg.server_addr.starts_with(':') {
         format!("0.0.0.0{}", cfg.server_addr)
@@ -87,13 +94,29 @@ async fn main() {
     };
     tracing::info!(addr = %addr, "server started");
 
-    let served = axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await;
+    // Drain in-flight requests after the signal, but only for SHUTDOWN_TIMEOUT.
+    let (signal_tx, signal_rx) = tokio::sync::oneshot::channel::<()>();
+    let serve = std::future::IntoFuture::into_future(
+        axum::serve(listener, app).with_graceful_shutdown(async {
+            let _ = signal_rx.await;
+        }),
+    );
+    tokio::pin!(serve);
+    let served = tokio::select! {
+        r = &mut serve => r,
+        _ = async {
+            shutdown_signal().await;
+            let _ = signal_tx.send(());
+            tokio::time::sleep(SHUTDOWN_TIMEOUT).await;
+        } => {
+            tracing::warn!("shutdown deadline reached, closing remaining connections");
+            Ok(())
+        }
+    };
     if let Err(e) = served {
         tracing::error!(error = %e, "server error");
     }
-    // After shutdown: in-flight requests have finished with the pool.
+    // After shutdown: the pool closes once serving has stopped.
     if let Some(store) = pg {
         store.close().await;
     }

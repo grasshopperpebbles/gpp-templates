@@ -67,7 +67,7 @@ Docker network hostnames (`{{PROJECT_SLUG}}-db`, `{{PROJECT_SLUG}}-redis`); in
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `SERVER_ADDR` | `:8080` | Listen address (`:port` binds all interfaces). The image healthcheck follows it; under compose keep `:8080` or change the port mapping and compose healthcheck with it |
-| `SERVER_READ_TIMEOUT` / `SERVER_WRITE_TIMEOUT` | `10s` / `30s` | Durations with an `ms`, `s` or `m` suffix. The write timeout bounds each request; slower ones get 408 |
+| `SERVER_READ_TIMEOUT` / `SERVER_WRITE_TIMEOUT` | `10s` / `30s` | Go-style durations (`500ms`, `1.5s`, `1m30s`, `1h`). The read timeout bounds receiving the request body, the write timeout the whole request; slower ones get 408 with a JSON error. Header-read and idle-connection timeouts (go-http: 5 s / 60 s) are not enforced, because `axum::serve` does not expose them; put a reverse proxy in front for slowloris protection |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `LOG_FORMAT` | `json` | `json` or `text` |
 | `CORS_ORIGINS` | empty | Comma-separated allowed origins; empty or `*` allows any |

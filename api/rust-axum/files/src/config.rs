@@ -51,20 +51,38 @@ impl Config {
     }
 }
 
-/// Parses Go-style durations with a single `ms`, `s` or `m` suffix (e.g. `250ms`, `5s`, `1m`).
+/// Parses Go-style durations: one or more `<number><unit>` parts, with units
+/// `ms`, `s`, `m` and `h` and optional fractions (`500ms`, `1.5s`, `1m30s`, `1h`).
 fn parse_duration(s: &str) -> Option<Duration> {
-    let s = s.trim();
-    let (num, unit_ms) = if let Some(n) = s.strip_suffix("ms") {
-        (n, 1u64)
-    } else if let Some(n) = s.strip_suffix('s') {
-        (n, 1000)
-    } else if let Some(n) = s.strip_suffix('m') {
-        (n, 60_000)
-    } else {
+    let mut rest = s.trim();
+    if rest.is_empty() {
         return None;
-    };
-    let n: u64 = num.parse().ok()?;
-    Some(Duration::from_millis(n.checked_mul(unit_ms)?))
+    }
+    let mut total_ms = 0f64;
+    while !rest.is_empty() {
+        let end = rest
+            .find(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .unwrap_or(rest.len());
+        let (num, tail) = rest.split_at(end);
+        let n: f64 = num.parse().ok()?;
+        let (unit_ms, tail) = if let Some(t) = tail.strip_prefix("ms") {
+            (1.0, t)
+        } else if let Some(t) = tail.strip_prefix('s') {
+            (1000.0, t)
+        } else if let Some(t) = tail.strip_prefix('m') {
+            (60_000.0, t)
+        } else if let Some(t) = tail.strip_prefix('h') {
+            (3_600_000.0, t)
+        } else {
+            return None;
+        };
+        total_ms += n * unit_ms;
+        rest = tail;
+    }
+    if !total_ms.is_finite() {
+        return None;
+    }
+    Some(Duration::from_millis(total_ms.round() as u64))
 }
 
 #[cfg(test)]
@@ -110,6 +128,20 @@ mod tests {
         assert_eq!(c.log_level, "debug");
         assert_eq!(c.database_url.as_deref(), Some("postgres://x"));
         assert_eq!(c.read_timeout, Duration::from_secs(60));
+    }
+
+    #[test]
+    fn parses_go_style_durations() {
+        let ms = |v: &str| parse_duration(v).map(|d| d.as_millis());
+        assert_eq!(ms("500ms"), Some(500));
+        assert_eq!(ms("1.5s"), Some(1500));
+        assert_eq!(ms("1m30s"), Some(90_000));
+        assert_eq!(ms("1h"), Some(3_600_000));
+        assert_eq!(ms("1h2m3s4ms"), Some(3_723_004));
+        assert_eq!(ms(" 5s "), Some(5000));
+        for bad in ["", "s", "5", "5x", "1m30", "-5s", "1..5s", "soon"] {
+            assert_eq!(ms(bad), None, "{bad}");
+        }
     }
 
     #[test]

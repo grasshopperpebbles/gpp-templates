@@ -5,7 +5,9 @@ use async_trait::async_trait;
 use chrono::Utc;
 use uuid::Uuid;
 
-use super::{CreateItem, Item, ItemStore, StoreError, StoreResult, UpdateItem, DEFAULT_STATUS};
+use super::{
+    parse_id, CreateItem, Item, ItemStore, StoreError, StoreResult, UpdateItem, DEFAULT_STATUS,
+};
 
 /// In-memory store. Data is lost on restart.
 #[derive(Default)]
@@ -17,10 +19,6 @@ impl MemoryStore {
     pub fn new() -> Self {
         Self::default()
     }
-}
-
-fn parse(id: &str) -> StoreResult<Uuid> {
-    Uuid::parse_str(id).map_err(|_| StoreError::NotFound)
 }
 
 fn poisoned<T>(_: T) -> StoreError {
@@ -37,7 +35,7 @@ impl ItemStore for MemoryStore {
     }
 
     async fn get(&self, id: &str) -> StoreResult<Item> {
-        let id = parse(id)?;
+        let id = parse_id(id)?;
         let items = self.items.read().map_err(poisoned)?;
         items.get(&id).cloned().ok_or(StoreError::NotFound)
     }
@@ -63,7 +61,7 @@ impl ItemStore for MemoryStore {
     }
 
     async fn update(&self, id: &str, req: UpdateItem) -> StoreResult<Item> {
-        let id = parse(id)?;
+        let id = parse_id(id)?;
         let mut items = self.items.write().map_err(poisoned)?;
         let item = items.get_mut(&id).ok_or(StoreError::NotFound)?;
         if let Some(name) = req.name {
@@ -83,7 +81,7 @@ impl ItemStore for MemoryStore {
     }
 
     async fn delete(&self, id: &str) -> StoreResult<()> {
-        let id = parse(id)?;
+        let id = parse_id(id)?;
         let mut items = self.items.write().map_err(poisoned)?;
         items.remove(&id).map(|_| ()).ok_or(StoreError::NotFound)
     }
@@ -137,6 +135,28 @@ mod tests {
             Err(StoreError::NotFound)
         );
         assert_eq!(s.get("abc").await, Err(StoreError::NotFound));
+    }
+
+    #[tokio::test]
+    async fn non_canonical_uuids_are_not_found() {
+        let s = MemoryStore::new();
+        let it = s
+            .create(CreateItem {
+                name: "a".into(),
+                ..Default::default()
+            })
+            .await
+            .unwrap();
+        let canonical = it.id.to_string();
+        assert!(s.get(&canonical).await.is_ok());
+        for bad in [
+            canonical.to_uppercase(),
+            it.id.simple().to_string(),
+            format!("{{{canonical}}}"),
+            format!("urn:uuid:{canonical}"),
+        ] {
+            assert_eq!(s.get(&bad).await, Err(StoreError::NotFound), "{bad}");
+        }
     }
 
     #[tokio::test]

@@ -10,7 +10,9 @@ use sqlx::types::Json;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::{CreateItem, Item, ItemStore, StoreError, StoreResult, UpdateItem, DEFAULT_STATUS};
+use super::{
+    parse_id, CreateItem, Item, ItemStore, StoreError, StoreResult, UpdateItem, DEFAULT_STATUS,
+};
 
 const COLUMNS: &str = "id, name, description, status, metadata, created_at, updated_at";
 
@@ -48,10 +50,17 @@ pub struct PostgresStore {
 impl PostgresStore {
     /// Connects, then applies the embedded migrations (sqlx takes its own
     /// advisory lock, so concurrent starts are safe).
-    pub async fn connect(url: &str, query_timeout: Duration) -> Result<Self, sqlx::Error> {
+    ///
+    /// `connect_timeout` bounds the initial connection (sqlx retries a refused
+    /// connection until then); `query_timeout` bounds each later call.
+    pub async fn connect(
+        url: &str,
+        query_timeout: Duration,
+        connect_timeout: Duration,
+    ) -> Result<Self, sqlx::Error> {
         let pool = PgPoolOptions::new()
             .max_connections(10)
-            .acquire_timeout(query_timeout)
+            .acquire_timeout(connect_timeout)
             .connect(url)
             .await?;
         sqlx::migrate!("./migrations").run(&pool).await?;
@@ -73,15 +82,6 @@ impl PostgresStore {
             Ok(Err(e)) => Err(StoreError::Other(e.to_string())),
             Ok(Ok(v)) => Ok(v),
         }
-    }
-}
-
-/// A non-canonical or non-UUID id cannot name a row, so it is `NotFound`
-/// (Postgres would reject it as a malformed uuid).
-fn parse_id(id: &str) -> StoreResult<Uuid> {
-    match Uuid::parse_str(id) {
-        Ok(u) if u.hyphenated().to_string() == id => Ok(u),
-        _ => Err(StoreError::NotFound),
     }
 }
 
@@ -189,7 +189,9 @@ mod tests {
     /// returns `None` (test passes early) when it is unset.
     async fn store() -> Option<PostgresStore> {
         let url = std::env::var("TEST_DATABASE_URL").ok()?;
-        let s = PostgresStore::connect(&url, TIMEOUT).await.unwrap();
+        let s = PostgresStore::connect(&url, TIMEOUT, TIMEOUT)
+            .await
+            .unwrap();
         sqlx::query("TRUNCATE items")
             .execute(&s.pool)
             .await
@@ -326,7 +328,9 @@ mod tests {
         let _g = LOCK.lock().await;
         let Some(first) = store().await else { return };
         let url = std::env::var("TEST_DATABASE_URL").unwrap();
-        let second = PostgresStore::connect(&url, TIMEOUT).await.unwrap();
+        let second = PostgresStore::connect(&url, TIMEOUT, TIMEOUT)
+            .await
+            .unwrap();
         second.ping().await.unwrap();
         first.ping().await.unwrap();
     }

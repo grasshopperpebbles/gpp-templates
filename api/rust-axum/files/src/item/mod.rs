@@ -64,6 +64,15 @@ pub struct UpdateItem {
     pub metadata: Option<HashMap<String, String>>,
 }
 
+/// A non-canonical or non-UUID id cannot name an item, so it is `NotFound`.
+/// Only the canonical lower-case hyphenated form is accepted, in every store.
+pub(crate) fn parse_id(id: &str) -> StoreResult<Uuid> {
+    match Uuid::parse_str(id) {
+        Ok(u) if u.hyphenated().to_string() == id => Ok(u),
+        _ => Err(StoreError::NotFound),
+    }
+}
+
 /// Persistence seam. Ids are strings so a malformed id is the store's
 /// `NotFound`, not a routing error. Use as `Arc<dyn ItemStore>`.
 #[async_trait]

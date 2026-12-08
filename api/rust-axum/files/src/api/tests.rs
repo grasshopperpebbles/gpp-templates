@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use tower::ServiceExt;
 
 use super::{router, AppState};
+use crate::cache::Cache;
 use crate::item::{CreateItem, Item, ItemStore, MemoryStore, StoreError, StoreResult, UpdateItem};
 
 /// Store double: every call times out and the database is down.
@@ -44,6 +45,7 @@ fn app_with(store: Arc<dyn ItemStore>, origins: &[&str]) -> Router {
     router(
         AppState {
             items: store,
+            cache: Arc::new(Cache::memory()),
             service: "svc".into(),
         },
         &origins,
@@ -269,4 +271,50 @@ async fn cors_restricted_origin_not_echoed_for_other_origin() {
     assert!(!res
         .headers()
         .contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
+}
+
+/// Store double: list never answers in time.
+struct SlowStore;
+
+#[async_trait]
+impl ItemStore for SlowStore {
+    async fn list(&self) -> StoreResult<Vec<Item>> {
+        tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+        Ok(vec![])
+    }
+    async fn get(&self, _: &str) -> StoreResult<Item> {
+        Err(StoreError::NotFound)
+    }
+    async fn create(&self, _: CreateItem) -> StoreResult<Item> {
+        Err(StoreError::NotFound)
+    }
+    async fn update(&self, _: &str, _: UpdateItem) -> StoreResult<Item> {
+        Err(StoreError::NotFound)
+    }
+    async fn delete(&self, _: &str) -> StoreResult<()> {
+        Err(StoreError::NotFound)
+    }
+}
+
+#[tokio::test]
+async fn request_timeout_is_json_408_with_cors_headers() {
+    let app = super::router_with_timeouts(
+        AppState {
+            items: Arc::new(SlowStore),
+            cache: Arc::new(Cache::memory()),
+            service: "svc".into(),
+        },
+        &[],
+        std::time::Duration::from_secs(10),
+        std::time::Duration::from_millis(50),
+    );
+    let mut r = req(Method::GET, "/api/v1/items", None);
+    r.headers_mut()
+        .insert(header::ORIGIN, "http://a.test".parse().unwrap());
+    let res = app.oneshot(r).await.unwrap();
+    assert_eq!(res.status(), StatusCode::REQUEST_TIMEOUT);
+    assert_eq!(res.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN], "*");
+    let bytes = res.into_body().collect().await.unwrap().to_bytes();
+    let v: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(v, json!({"error": "request timeout"}));
 }

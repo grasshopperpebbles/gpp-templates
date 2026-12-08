@@ -89,6 +89,7 @@ mod tests {
         let app = router(
             AppState {
                 items: Arc::new(MemoryStore::new()),
+                cache: Arc::new(crate::cache::Cache::memory()),
                 service: "svc".into(),
             },
             &[],

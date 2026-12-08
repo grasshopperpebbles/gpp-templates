@@ -1,4 +1,4 @@
--- Items for the example CRUD endpoints (internal/item).
+-- Items for the example CRUD endpoints (src/item).
 CREATE TABLE IF NOT EXISTS items (
     id          UUID        PRIMARY KEY,
     name        TEXT        NOT NULL,
