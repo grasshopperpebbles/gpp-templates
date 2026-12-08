@@ -3,7 +3,7 @@
 
 ## Session: gp-youtube (2026-12-07)
 
-A route on expatmusings will carry one YouTube film and, later, an interactive map of the same route. The film link is a shared need, so it is a plugin rather than a field on a map post type that does not exist yet. `gp_youtube_from_url()` has no WordPress calls. `gp_youtube_attach()` (or the `gp_youtube_post_types` filter) adds the meta box, post meta, a read-only REST object, and a GraphQL field when WPGraphQL is active. An unrecognized URL is stored and reported `valid: false`. Copied by hand into the four WordPress packs (nothing checks those copies stay identical). `php -l` clean; `php tests/parse.test.php` prints `ok`.
+A route on expatmusings will carry one YouTube film and, later, an interactive map of the same route. The film link is a shared need, so it is a plugin rather than a field on a map post type that does not exist yet. `gp_youtube_from_url()` has no WordPress calls. `gp_youtube_attach()` (or the `gp_youtube_post_types` filter) adds the meta box, post meta, a read-only REST object, and a GraphQL field when WPGraphQL is active. An unrecognized URL is stored and reported `valid: false`. Copied by hand into the four WordPress packs (nothing checks those copies stay identical). `php -l` clean; `php tests/parse.test.php` prints `ok`. Committed as `52e4260` and pushed to `origin/feat/gp-youtube`. `main` does not have it yet.
 
 ## Session: sanity-dev pack (2026-12-04)
 

@@ -4,7 +4,8 @@
 ### gp-youtube (2026-12-07)
 
 - [x] Plugin in all four WordPress packs. Opt-in per post type. Parser test passes.
-- [x] Commit this branch. gpp-cli syncs from this commit (`templates:sync --verify` there).
+- [x] Commit this branch (`52e4260`). gpp-cli syncs from it (`templates:sync --verify` there).
+- [x] Pushed `feat/gp-youtube` to origin. Merging it to `main` is still separate; a gpp-cli pull request into `main` needs this commit on gpp-templates `main`.
 
 ### Express packs lint and build on a fresh copy (2026-11-24)
 

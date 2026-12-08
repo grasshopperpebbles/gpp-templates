@@ -4,6 +4,7 @@
 ## [Unreleased] - 2026-12-07 - gp-youtube
 
 - **Added:** `gp-youtube` in all four WordPress packs (`cms-only`, `cms-ecommerce`, `ecommerce-cms`, `ecommerce-only`). Paste a YouTube URL on a post type another plugin opts in. REST and WPGraphQL return `videoId`, `embedUrl`, `watchUrl`, `thumbnailUrl`, and `valid`. Parser checks: `php tests/parse.test.php` prints `ok`.
+- **Pushed:** `feat/gp-youtube` (`52e4260`) to origin. Not merged to `main`.
 
 ## [Unreleased] - 2026-12-04 - sanity-dev builds
 

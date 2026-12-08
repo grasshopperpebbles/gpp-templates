@@ -4,6 +4,7 @@
 ## A YouTube URL is a field, not a post type (2026-12-07)
 
 - The reusable piece is parsing a pasted URL into id, embed, watch, and thumbnail, then hanging that on whatever post type asks for it. The map (film plus interactive route) stays in the site. One featured video in site settings does not cover a video per route.
+- The branch is on origin. It stays off `main` until that merge is asked for. gpp-cli's pin check on a pull request into `main` only accepts a commit that is already on this repo's `main`.
 
 ## List a framework's peers as dependencies (2026-12-04)
 
