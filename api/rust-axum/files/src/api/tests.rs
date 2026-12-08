@@ -159,6 +159,21 @@ async fn malformed_json_400_with_error_body() {
 }
 
 #[tokio::test]
+async fn unknown_field_400() {
+    let (s, v) = send(
+        &app(),
+        req(
+            Method::POST,
+            "/api/v1/items",
+            Some(r#"{"name":"x","bogus":1}"#),
+        ),
+    )
+    .await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+    assert_eq!(v, json!({"error": "invalid JSON body"}));
+}
+
+#[tokio::test]
 async fn body_over_1mib_413() {
     let big = format!(r#"{{"name":"{}"}}"#, "a".repeat(1 << 20));
     let (s, v) = send(&app(), req(Method::POST, "/api/v1/items", Some(&big))).await;

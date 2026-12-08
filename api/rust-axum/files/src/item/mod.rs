@@ -8,8 +8,10 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 pub mod memory;
+pub mod postgres;
 
 pub use memory::MemoryStore;
+pub use postgres::PostgresStore;
 
 /// Status of an item created without one.
 pub const DEFAULT_STATUS: &str = "active";
@@ -44,7 +46,7 @@ pub struct Item {
 
 /// Request body for creating an item.
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct CreateItem {
     pub name: String,
     pub description: Option<String>,
@@ -54,7 +56,7 @@ pub struct CreateItem {
 
 /// Request body for updating an item. Absent fields are left unchanged.
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct UpdateItem {
     pub name: Option<String>,
     pub description: Option<String>,
