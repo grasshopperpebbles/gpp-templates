@@ -25,9 +25,8 @@ impl Config {
 
     pub fn from_lookup(f: impl Fn(&str) -> Option<String>) -> Config {
         let get = |k: &str| f(k).filter(|v| !v.is_empty());
-        let duration = |k: &str, default: Duration| {
-            get(k).and_then(|v| parse_duration(&v)).unwrap_or(default)
-        };
+        let duration =
+            |k: &str, default: Duration| get(k).and_then(|v| parse_duration(&v)).unwrap_or(default);
         Config {
             server_addr: get("SERVER_ADDR").unwrap_or_else(|| ":8080".into()),
             read_timeout: duration("SERVER_READ_TIMEOUT", Duration::from_secs(10)),
