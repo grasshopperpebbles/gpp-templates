@@ -5,7 +5,7 @@
 
 - [x] Plugin in all four WordPress packs. Opt-in per post type. Parser test passes.
 - [x] Commit this branch (`52e4260`). gpp-cli syncs from it (`templates:sync --verify` there).
-- [x] Pushed `feat/gp-youtube` to origin. Merging it to `main` is still separate; a gpp-cli pull request into `main` needs this commit on gpp-templates `main`.
+- [x] Pushed `feat/gp-youtube` to origin, then fast-forwarded `main` to `bd7a16c` (includes `52e4260`) and pushed on 2026-12-08. A gpp-cli pull request into `main` can use this pin.
 
 ### Express packs lint and build on a fresh copy (2026-11-24)
 
