@@ -18,7 +18,7 @@ The window opens on a startup page that lists each step with its state: Docker s
 - The web app exits before it answers: the last 20 lines of its output are shown in a monospace block.
 - The web app doesn't answer within `web.readyTimeoutMs`: it says how long it waited.
 
-When the API doesn't allow the desktop origin (`http://localhost:<web.port>`), the startup page stays up with the warning and two buttons: **Continue anyway** opens the app, **Retry** starts the boot again. Otherwise, when the server answers, the window loads `http://localhost:<web.port>`. Only that origin and the startup page can navigate the window; any other http(s) link opens in your system browser.
+When the API doesn't allow the desktop origin (`http://localhost:<web.port>`), the startup page stays up with the warning and two buttons: **Continue anyway** opens the app, **Retry** starts the boot again. Otherwise, when the server answers, the window loads `http://localhost:<web.port>`. The dev server listens on `127.0.0.1` only (`next dev -H 127.0.0.1`), so other machines on the network can't reach the web app or any service keys its server holds. Only that origin and the startup page can navigate the window; any other http(s) link opens in your system browser.
 
 On macOS, closing the window leaves the app running and the dock icon reopens it. The server is started again only if it has stopped.
 

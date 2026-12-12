@@ -58,19 +58,19 @@ describe('webServerEnv', () => {
 });
 
 describe('startWebServer', () => {
-  it('spawns <cwd>/node_modules/.bin/next dev -p <port> detached', async () => {
+  it('spawns <cwd>/node_modules/.bin/next dev -H 127.0.0.1 -p <port> detached (loopback only, not the LAN)', async () => {
     const { spawn, deps } = setup(async () => ({ status: 200 }));
     const pending = startWebServer(opts, deps);
     await vi.advanceTimersByTimeAsync(500);
     await pending;
     const [bin, args, options] = spawn.mock.calls[0] as [string, string[], Record<string, unknown>];
     expect(bin).toBe('/app/web/node_modules/.bin/next');
-    expect(args).toEqual(['dev', '-p', '3010']);
+    expect(args).toEqual(['dev', '-H', '127.0.0.1', '-p', '3010']);
     expect(options).toMatchObject({ cwd: '/app/web', detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     expect((options.env as NodeJS.ProcessEnv).NEXTAUTH_URL).toBe('http://localhost:3010');
   });
 
-  it('resolves once GET http://localhost:<port>/ answers any status < 500', async () => {
+  it('resolves once GET http://127.0.0.1:<port>/ answers any status < 500; url stays http://localhost:<port>', async () => {
     let calls = 0;
     const { fetchFn, deps } = setup(async () => {
       calls += 1;
@@ -83,7 +83,7 @@ describe('startWebServer', () => {
       await vi.advanceTimersByTimeAsync(2_000);
       return pending;
     })();
-    expect(fetchFn.mock.calls[0]?.[0]).toBe('http://localhost:3010/');
+    expect(fetchFn.mock.calls[0]?.[0]).toBe('http://127.0.0.1:3010/');
     expect(calls).toBe(3);
     expect(server.url).toBe('http://localhost:3010');
   });

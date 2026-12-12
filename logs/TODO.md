@@ -1,6 +1,12 @@
 
 ---
 
+### Thoth console final-review fixes (2026-12-12)
+
+- [x] I3: `electron-next-host` web server and `nextjs-webapp` dev script bind `127.0.0.1` only.
+- [x] M13: `nextjs-webapp` ESLint allows `require()` in `*.cjs`.
+- [ ] Re-apply both to Thoth's generated desktop and web apps (GPP-first, done in Thoth).
+
 ### nextjs-webapp desktop prerequisites (2026-12-12)
 
 - [x] `NEXT_DIST_DIR` in `next.config.js`, `.next-desktop/**` lint ignore, vitest + example test, pack README (`feat/thoth-console`).

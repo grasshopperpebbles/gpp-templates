@@ -1,6 +1,12 @@
 
 ---
 
+## [Unreleased] - 2026-12-12 - Loopback-only dev servers, .cjs lint
+
+- **Security:** `desktop/electron-next-host` starts the web app with `next dev -H 127.0.0.1` and polls `http://127.0.0.1:<port>/` for readiness, so the hosted web app (and any service keys its server holds) is not reachable from the LAN. The window still loads `http://localhost:<port>`. Test: `webServer.test.ts`.
+- **Security:** `web/nextjs-webapp` `dev` script binds `127.0.0.1` (`next dev --turbopack -H 127.0.0.1 -p 3000`). `start` is unchanged (deployments need all interfaces).
+- **Fixed:** `web/nextjs-webapp` `eslint.config.mjs` turns off `@typescript-eslint/no-require-imports` for `**/*.cjs`, so `scripts/ensure-port.cjs` lints clean.
+
 ## [Unreleased] - 2026-12-12 - nextjs-webapp: NEXT_DIST_DIR, desktop lint ignore, vitest
 
 - **Added:** `web/nextjs-webapp` reads its build folder from `NEXT_DIST_DIR` (default `.next`), so the `desktop/electron-next-host` pack can build it into `.next-desktop` beside the website's `.next`. `eslint.config.mjs` ignores `.next-desktop/**`.

@@ -2,6 +2,11 @@ import type { ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 
 const TAIL_LINES = 20;
+/**
+ * The server listens on the loopback address only, so nothing else on the network can reach it
+ * (the web app may hold service keys). The window still loads http://localhost:<port>.
+ */
+export const WEB_SERVER_HOST = '127.0.0.1';
 const DEFAULT_POLL_MS = 500;
 
 export interface WebServerOptions {
@@ -73,7 +78,7 @@ export function startWebServer(opts: WebServerOptions, deps: WebServerDeps): Pro
   const url = `http://localhost:${opts.port}`;
   const child: ChildProcess = deps.spawn(
     join(opts.cwd, 'node_modules', '.bin', 'next'),
-    ['dev', '-p', String(opts.port)],
+    ['dev', '-H', WEB_SERVER_HOST, '-p', String(opts.port)],
     { cwd: opts.cwd, env: webServerEnv(process.env, opts), detached: true, stdio: ['ignore', 'pipe', 'pipe'] },
   );
   const pid = child.pid;
@@ -137,7 +142,7 @@ export function startWebServer(opts: WebServerOptions, deps: WebServerDeps): Pro
       if (polling || settled) return;
       polling = true;
       try {
-        const response = await deps.fetch(`${url}/`);
+        const response = await deps.fetch(`http://${WEB_SERVER_HOST}:${opts.port}/`);
         if (response.status < 500) finish(() => resolve({ url, stop, isRunning: () => !exited }));
       } catch {
         // not listening yet
