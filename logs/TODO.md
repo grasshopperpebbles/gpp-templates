@@ -1,6 +1,12 @@
 
 ---
 
+### nextjs-webapp desktop prerequisites (2026-12-12)
+
+- [x] `NEXT_DIST_DIR` in `next.config.js`, `.next-desktop/**` lint ignore, vitest + example test, pack README (`feat/thoth-console`).
+- [ ] At the end of Thoth's D2 plan: `NEXT_DIST_DIR=.next-desktop next build` and `npm run lint` on a fresh copy; if lint passes, remove `web/nextjs-webapp` from `scripts/packs-known-failing.txt`.
+- [ ] Push `feat/thoth-console` and merge to `main` before gpp-cli merges its sync (pin check).
+
 ### gp-youtube (2026-12-07)
 
 - [x] Plugin in all four WordPress packs. Opt-in per post type. Parser test passes.

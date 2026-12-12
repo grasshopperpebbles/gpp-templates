@@ -1,6 +1,10 @@
 
 ---
 
+## Session: nextjs-webapp desktop prerequisites (2026-12-12)
+
+Thoth's console (Plan D2, task 1) is a `web/nextjs-webapp` app hosted by `desktop/electron-next-host`. The host runs the web app with `NEXT_DIST_DIR=.next-desktop`, and its README says the web app's `next.config` must read it; no web pack did (nteljince patched its own copy). Added that, the matching lint ignore, and vitest, which the pack lacked. Done on branch `feat/thoth-console` in the worktree `~/projects/gpp-templates-thoth-console`; gpp-cli syncs from it in its own `feat/thoth-console` worktree. Checked on a scratch copy of `files/`: before the change `npx vitest run` failed (no tests found); after it, 1 test passes and `tsc --noEmit` is clean. `gpp template validate` VALID (the two `variant.json` warnings were there before). `next build` with `NEXT_DIST_DIR` and `npm run lint` move to the end of the Thoth D2 plan (Les's rule: per task, only the task's own tests). The pack stays in `scripts/packs-known-failing.txt` until that lint run says otherwise.
+
 ## Session: gp-youtube on main (2026-12-08)
 
 `main` fast-forwarded from `f6f322d` to `bd7a16c` and pushed. `52e4260` is on `main`, so gpp-cli can open a pull request into its `main` with that pin.

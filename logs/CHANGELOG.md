@@ -1,6 +1,12 @@
 
 ---
 
+## [Unreleased] - 2026-12-12 - nextjs-webapp: NEXT_DIST_DIR, desktop lint ignore, vitest
+
+- **Added:** `web/nextjs-webapp` reads its build folder from `NEXT_DIST_DIR` (default `.next`), so the `desktop/electron-next-host` pack can build it into `.next-desktop` beside the website's `.next`. `eslint.config.mjs` ignores `.next-desktop/**`.
+- **Added:** vitest in `web/nextjs-webapp`: `npm test` (`vitest run`), `vitest.config.ts` (jsdom, globals, `@` alias, `src/**/*.test.{ts,tsx}`), `vitest.setup.ts` (jest-dom), Testing Library and user-event, and one example test of `cn` in `src/lib/__tests__/utils.test.ts`. Versions match nteljince's web app.
+- **Added:** `web/nextjs-webapp/files/README.md` (the pack had none): getting started, Tests, and the `NEXT_DIST_DIR` note.
+
 ## [Unreleased] - 2026-12-07 - gp-youtube
 
 - **Added:** `gp-youtube` in all four WordPress packs (`cms-only`, `cms-ecommerce`, `ecommerce-cms`, `ecommerce-only`). Paste a YouTube URL on a post type another plugin opts in. REST and WPGraphQL return `videoId`, `embedUrl`, `watchUrl`, `thumbnailUrl`, and `valid`. Parser checks: `php tests/parse.test.php` prints `ok`.

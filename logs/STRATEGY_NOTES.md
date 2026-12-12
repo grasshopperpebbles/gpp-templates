@@ -1,6 +1,10 @@
 
 ---
 
+## A web pack that a desktop host can run carries the host's hooks (2026-12-12)
+
+- The `electron-next-host` pack needs the web app to build into a folder of its own and lint to ignore it. Putting `NEXT_DIST_DIR` and the ignore in the web pack means every new project gets them, instead of each project patching its copy as nteljince did. Started with `web/nextjs-webapp`; the other Next packs get the same when a project hosts one.
+
 ## A YouTube URL is a field, not a post type (2026-12-07)
 
 - The reusable piece is parsing a pasted URL into id, embed, watch, and thumbnail, then hanging that on whatever post type asks for it. The map (film plus interactive route) stays in the site. One featured video in site settings does not cover a video per route.
