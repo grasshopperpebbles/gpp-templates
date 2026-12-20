@@ -2,15 +2,18 @@
   "name": "expo",
   "displayName": "Expo (React Native)",
   "platform": "mobile",
-  "description": "React Native app using Expo with file-based routing (Expo Router)",
-  "dependencies": [],
+  "description": "Phone app that keeps its data on the phone (no server)",
+  "dependencies": {
+    "requires": []
+  },
   "features": {
     "included": [
-      "Expo Router (file-based routing)",
+      "Expo SDK 58 with Expo Router (file-based routing)",
       "TypeScript",
       "NativeWind (Tailwind CSS)",
       "Tab navigation example",
-      "API client utility"
+      "expo-sqlite (data saved on the phone, no server)",
+      "Jest tests (jest-expo)"
     ],
     "excluded": [
       "Firebase",

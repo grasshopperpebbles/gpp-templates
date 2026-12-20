@@ -11,7 +11,7 @@ export default function NotFoundScreen() {
           Page Not Found
         </Text>
         <Text className="text-gray-600 text-center mb-6">
-          The screen you're looking for doesn't exist.
+          The screen you are looking for does not exist.
         </Text>
         <Link href="/" className="bg-blue-500 px-6 py-3 rounded-lg">
           <Text className="text-white font-semibold">Go to Home</Text>

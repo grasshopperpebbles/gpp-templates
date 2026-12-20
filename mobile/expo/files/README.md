@@ -17,7 +17,7 @@ A React Native app built with Expo, featuring file-based routing with Expo Route
 npm install
 
 # Start the development server
-npx expo start
+npm run dev
 ```
 
 ### Running the App
@@ -43,7 +43,11 @@ app/
 components/
 ├── ThemedText.tsx       # Reusable text component
 lib/
-├── api.ts               # API client utility
+├── storage.ts           # Storage interface (what the app can save)
+├── storage.native.ts    # Phone: saved in a database on the phone (expo-sqlite)
+├── storage.web.ts       # Web: saved in the browser (localStorage)
+├── items.ts             # Add / list / delete logic
+├── items.test.ts        # Tests (npm test)
 ```
 
 ## Features
@@ -69,26 +73,20 @@ Style components using Tailwind CSS classes:
 </View>
 ```
 
-### API Integration
+### Data saved on the phone (no server)
 
-Use the included API client to connect to your backend:
+This app keeps its data on the phone itself, using `expo-sqlite`. There is no server, no account and no internet needed. The example list on the first tab shows how:
 
 ```tsx
-import { api } from '@/lib/api';
+import { createItems } from '@/lib/items';
+import { storage } from '@/lib/storage';
 
-// GET request
-const { data, error } = await api.get<User[]>('/users');
-
-// POST request
-const { data } = await api.post<User>('/users', { name: 'John' });
+const items = createItems(storage);
+await items.add('Milk');
+const all = await items.list();
 ```
 
-Configure the API URL in your environment:
-
-```bash
-# .env.local
-EXPO_PUBLIC_API_URL=http://localhost:8000
-```
+On the web the same code saves to the browser instead (`lib/storage.web.ts`).
 
 ## Development
 
@@ -110,6 +108,12 @@ This template uses NativeWind for styling. You can:
 - Use Tailwind classes directly: `className="text-lg font-bold"`
 - Extend the theme in `tailwind.config.js`
 - Use the `ThemedText` component for consistent typography
+
+## Tests
+
+```bash
+npm test
+```
 
 ## Building for Production
 

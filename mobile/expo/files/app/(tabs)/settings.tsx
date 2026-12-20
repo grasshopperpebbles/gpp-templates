@@ -53,7 +53,7 @@ export default function SettingsScreen() {
           </View>
           <View className="flex-row justify-between items-center p-4 border-b border-gray-100">
             <Text className="text-gray-900">Expo SDK</Text>
-            <Text className="text-gray-500">52</Text>
+            <Text className="text-gray-500">58</Text>
           </View>
           <View className="flex-row justify-between items-center p-4">
             <Text className="text-gray-900">Built with</Text>
