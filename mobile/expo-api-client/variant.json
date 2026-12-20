@@ -1,0 +1,32 @@
+{
+  "name": "expo-api-client",
+  "displayName": "Expo (React Native) with sign-in",
+  "platform": "mobile",
+  "description": "Phone app that signs people in against your app's server",
+  "dependencies": {
+    "requires": ["api"],
+    "requiresVariant": null,
+    "optional": []
+  },
+  "features": {
+    "included": [
+      "Expo SDK 58 with Expo Router (file-based routing)",
+      "TypeScript",
+      "NativeWind (Tailwind CSS)",
+      "Sign in and create account screens",
+      "Sign-in kept safely on the phone (expo-secure-store)",
+      "Automatic renewal of expired sign-ins",
+      "Jest tests (jest-expo)"
+    ],
+    "excluded": [
+      "Firebase",
+      "Bare workflow",
+      "Ejected native code"
+    ]
+  },
+  "homepageType": "app",
+  "routes": {
+    "api": ["/api", "/api/v1"],
+    "shared": []
+  }
+}
