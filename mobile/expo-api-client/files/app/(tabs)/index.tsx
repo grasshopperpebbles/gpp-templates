@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { api, useAuth } from '@/lib/auth';
 
 export default function HomeScreen() {
-  const { signOut } = useAuth();
+  const { signOut, signInAgain } = useAuth();
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,14 +16,14 @@ export default function HomeScreen() {
       (e) => {
         if (cancelled) return;
         // If the sign-in has run out, send the person back to the sign-in screen.
-        if (e instanceof Error && e.name === 'SignedOut') signOut();
+        if (e instanceof Error && e.name === 'SignedOut') signInAgain();
         else setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
       }
     );
     return () => {
       cancelled = true;
     };
-  }, [signOut]);
+  }, [signInAgain]);
 
   return (
     <View className="flex-1 bg-white p-6">

@@ -33,7 +33,9 @@ export function createApi({ baseUrl, tokens, fetch: fetchFn = fetch }: Options) 
   async function read<T>(res: Response): Promise<T> {
     const body = await res.json().catch(() => null);
     if (!res.ok) {
-      throw new Error(body?.error?.message ?? 'Something went wrong. Please try again.');
+      // A form the server turned down says why in details.validation (e.g. a short password).
+      const detail = body?.error?.details?.validation?.[0]?.message;
+      throw new Error(detail ?? body?.error?.message ?? 'Something went wrong. Please try again.');
     }
     return body?.data as T;
   }
@@ -48,10 +50,12 @@ export function createApi({ baseUrl, tokens, fetch: fetchFn = fetch }: Options) 
 
   async function refresh(current: TokenPair): Promise<TokenPair> {
     const res = await post('/auth/refresh', { refresh_token: current.refresh });
-    if (!res.ok) {
+    if (res.status === 401 || res.status === 403) {
       await tokens.clear();
       throw new SignedOut();
     }
+    // Any other trouble (the server is restarting, say) keeps the sign-in for the next try.
+    if (!res.ok) throw new Error(CANT_REACH);
     const data = await read<ServerPair>(res);
     const next = { access: data.access_token, refresh: data.refresh_token };
     await tokens.set(next);

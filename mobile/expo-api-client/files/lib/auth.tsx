@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createApi, type Api } from './api';
+import { createApi, SignedOut, type Api } from './api';
 import { tokenStore } from './tokens';
 
 const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
@@ -11,12 +11,18 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<void>;
   createAccount: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Signs out because the sign-in ran out, and leaves a note for the sign-in screen. */
+  signInAgain: () => Promise<void>;
+  /** A note for the sign-in screen, such as "Please sign in again." Shown once. */
+  notice: string | null;
+  clearNotice: () => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     api.hasSignIn().then(setSignedIn, () => setSignedIn(false));
@@ -37,8 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await api.signOut();
         setSignedIn(false);
       },
+      async signInAgain() {
+        await api.signOut();
+        setNotice(new SignedOut().message);
+        setSignedIn(false);
+      },
+      notice,
+      clearNotice: () => setNotice(null),
     }),
-    [signedIn]
+    [signedIn, notice]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

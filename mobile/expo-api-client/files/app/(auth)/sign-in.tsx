@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 
 export default function SignInScreen() {
-  const { signIn } = useAuth();
+  const { signIn, notice, clearNotice } = useAuth();
+  // Shown once: the note stays on this screen until the person leaves it.
+  const [note] = useState(notice);
+  useEffect(() => {
+    if (notice) clearNotice();
+  }, [notice, clearNotice]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -24,6 +29,7 @@ export default function SignInScreen() {
   return (
     <View className="flex-1 bg-white p-6 justify-center">
       <Text className="text-3xl font-bold text-gray-900 mb-6">Welcome back</Text>
+      {note && !error ? <Text className="text-gray-700 mb-3">{note}</Text> : null}
       <TextInput
         className="border border-gray-300 rounded-lg px-3 py-3 mb-3"
         placeholder="Email"

@@ -38,9 +38,9 @@ app/
 ├── (auth)/              # Sign in and create account screens
 ├── (tabs)/              # Tab navigation group
 │   ├── _layout.tsx      # Tab bar configuration
-│   ├── index.tsx        # Home tab
-│   ├── explore.tsx      # Explore tab
-│   └── settings.tsx     # Settings tab
+│   └── index.tsx        # Home tab
+metro.config.js          # Turns on the Tailwind styles (NativeWind)
+.npmrc                   # Installs packages in one folder so pnpm works with NativeWind
 components/
 ├── ThemedText.tsx       # Reusable text component
 lib/

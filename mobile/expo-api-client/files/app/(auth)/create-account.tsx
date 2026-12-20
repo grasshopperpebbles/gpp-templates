@@ -42,7 +42,7 @@ export default function CreateAccountScreen() {
         onChangeText={setEmail}
       />
       <TextInput
-        className="border border-gray-300 rounded-lg px-3 py-3 mb-3"
+        className="border border-gray-300 rounded-lg px-3 py-3 mb-1"
         placeholder="Password"
         secureTextEntry
         autoComplete="new-password"
@@ -50,6 +50,7 @@ export default function CreateAccountScreen() {
         onChangeText={setPassword}
         onSubmitEditing={onSubmit}
       />
+      <Text className="text-gray-500 text-sm mb-3">At least 8 characters</Text>
       {error ? <Text className="text-red-600 mb-3">{error}</Text> : null}
       <TouchableOpacity
         className="bg-blue-500 py-3 rounded-lg items-center"

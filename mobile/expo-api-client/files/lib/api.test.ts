@@ -106,3 +106,30 @@ test('a wrong password shows the server message', async () => {
   );
   await expect(api.signIn('a@b.co', 'x')).rejects.toThrow('Invalid email or password');
 });
+
+test('a turned-down form shows the reason, not the general message', async () => {
+  const { api } = setup(null, () =>
+    json(400, {
+      success: false,
+      error: {
+        message: 'Validation failed. Please check your input.',
+        details: { validation: [{ field: 'password', message: 'Password must be at least 8 characters' }] },
+      },
+    })
+  );
+  await expect(api.createAccount('Sam', 'a@b.co', 'test12')).rejects.toThrow(
+    'Password must be at least 8 characters'
+  );
+});
+
+test('a refresh that fails for another reason keeps the sign-in', async () => {
+  const { api, tokens } = setup(A1R1, (c) =>
+    c.url.endsWith('/auth/refresh')
+      ? json(503, { success: false, error: { message: 'Unavailable' } })
+      : json(401, { success: false, error: { message: 'Expired' } })
+  );
+  await expect(api.request('/auth/me')).rejects.toThrow(
+    "Can't reach your app's sign-in right now. Check that this phone is on the same Wi-Fi as your computer."
+  );
+  expect(tokens.value).toEqual(A1R1);
+});
