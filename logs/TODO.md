@@ -1,6 +1,13 @@
 
 ---
 
+### Expo phone recipes (2026-12-20)
+
+- [x] `mobile/expo` on SDK 58, new `mobile/expo-api-client`, three recipes, pnpm pass in check-pack. Merged to `main`.
+- [ ] Live check on a real phone (Expo Go): see gpp-cli TODO "QR code phone test".
+- [ ] Add app icon and splash images to both Expo packs (`app.json` names files that aren't there).
+- [ ] Single-flight refresh in `expo-api-client` (two calls that both get 401 each refresh; the second refresh fails because the token rotated).
+
 ### Thoth console final-review fixes (2026-12-12)
 
 - [x] I3: `electron-next-host` web server and `nextjs-webapp` dev script bind `127.0.0.1` only.

@@ -1,6 +1,11 @@
 
 ---
 
+## A pack must pass under the installer the desktop app uses (2026-12-20)
+
+- npm hoists everything, so a pack can pass check-pack with npm and still fail when the desktop app installs it with pnpm. check-pack now installs with both. Packs that need hoisting ship `_npmrc` rather than relying on the user's pnpm settings.
+- Recipes are source here, like packs. gpp-cli copies them with `templates:sync`; editing gpp-cli's copy is lost on the next sync.
+
 ## A web pack that a desktop host can run carries the host's hooks (2026-12-12)
 
 - The `electron-next-host` pack needs the web app to build into a folder of its own and lint to ignore it. Putting `NEXT_DIST_DIR` and the ignore in the web pack means every new project gets them, instead of each project patching its copy as nteljince did. Started with `web/nextjs-webapp`; the other Next packs get the same when a project hosts one.
