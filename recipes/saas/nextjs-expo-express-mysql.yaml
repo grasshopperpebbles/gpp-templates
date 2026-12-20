@@ -1,0 +1,36 @@
+kind: recipe
+id: nextjs-expo-express-mysql
+version: 1.0.0
+name: Next.js + Expo + Express + MySQL
+description: Website and phone app sharing one Node.js Express API with MySQL (Docker)
+
+workspaces:
+  - id: web
+    path: apps/web
+    pack: web/nextjs-saas-dashboard
+    deployTarget: vercel
+
+  - id: api
+    path: apps/api
+    pack: api/express-mysql
+    deployTarget: railway
+
+  - id: mobile
+    path: apps/mobile
+    pack: mobile/expo-api-client
+    deployTarget: app-store
+
+adapters:
+  - id: next_to_express
+    args:
+      webId: web
+      apiId: api
+
+  - id: expo_to_express
+    args:
+      mobileId: mobile
+      apiId: api
+
+installers:
+  - action: envSeed
+    args: { profile: dev }
