@@ -1,0 +1,15 @@
+kind: recipe
+id: expo-sqlite
+version: 1.0.0
+name: Expo (phone app, no server)
+description: Phone app built with Expo that keeps its data on the phone
+
+workspaces:
+  - id: mobile
+    path: apps/mobile
+    pack: mobile/expo
+    deployTarget: app-store
+
+installers:
+  - action: envSeed
+    args: { profile: dev }

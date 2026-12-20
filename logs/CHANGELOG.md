@@ -1,6 +1,14 @@
 
 ---
 
+## [Unreleased] - 2026-12-20 - Expo SDK 58, phone sign-in pack, three phone recipes
+
+- **Changed:** `mobile/expo` is on Expo SDK 58 (expo ~58.1.4, React Native 0.88, React 19.3), keeps its data on the phone (expo-sqlite), and its `dev` script is `expo start --port 8081`. `app.json` takes its name and slug from `{{PROJECT_SLUG}}` and its Android package id from `{{PROJECT_DB_SNAKE}}`. The template's Explore and Settings tabs are gone.
+- **Added:** `mobile/expo-api-client`: an Expo app that signs in against the Express API (bearer access token, rotating refresh token in expo-secure-store, `Stack.Protected` routes). It reads the API address from `EXPO_PUBLIC_API_URL`, which gpp sets to the Mac's Wi-Fi address so a real phone can reach it. Shows the API's validation messages, "At least 8 characters", and "Please sign in again." once; a refresh clears tokens only on 401/403.
+- **Fixed:** both Expo packs run under pnpm: they ship `_npmrc` (`node-linker=hoisted`, written as `.npmrc`) and `metro.config.js` (`withNativeWind`). `scripts/check-pack.sh` now also installs with pnpm.
+- **Added:** recipes `mobile/expo-sqlite` (phone app, no server), `mobile/expo-express-mysql` (phone app + sign-in API) and `saas/nextjs-expo-express-mysql` (website + phone app + one API). gpp-cli syncs recipes from here as well as packs.
+- **Merged:** `feat/expo-sdk58` into `main` (merge commit) on 2026-12-20.
+
 ## [Unreleased] - 2026-12-12 - Loopback-only dev servers, .cjs lint
 
 - **Security:** `desktop/electron-next-host` starts the web app with `next dev -H 127.0.0.1` and polls `http://127.0.0.1:<port>/` for readiness, so the hosted web app (and any service keys its server holds) is not reachable from the LAN. The window still loads `http://localhost:<port>`. Test: `webServer.test.ts`.

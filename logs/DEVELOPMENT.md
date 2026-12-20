@@ -1,6 +1,10 @@
 
 ---
 
+## Session: Expo phone recipes (2026-12-20)
+
+gpp-cli's desktop wizard needed phone apps a non-developer can pick without knowing what a server is. Moved `mobile/expo` to SDK 58 with on-phone storage, added `mobile/expo-api-client` for sign-in against the Express API, and added three recipes. The whole-branch review found the packs could not start under pnpm (the desktop app's installer): NativeWind's `react-native-css-interop` was not resolvable with pnpm's default layout, and there was no `metro.config.js`. Fixed with a hoisted `.npmrc` and the metro config; `check-pack.sh` gained a pnpm pass so this can't return unseen. Both packs pass check-pack with npm and with pnpm. The recipes were first edited in gpp-cli by mistake; they live here and gpp-cli copies them. Branch `feat/expo-sdk58` (f826169..57be146) merged to `main` with a merge commit. Not yet run on a real phone.
+
 ## Session: nextjs-webapp desktop prerequisites (2026-12-12)
 
 Thoth's console (Plan D2, task 1) is a `web/nextjs-webapp` app hosted by `desktop/electron-next-host`. The host runs the web app with `NEXT_DIST_DIR=.next-desktop`, and its README says the web app's `next.config` must read it; no web pack did (nteljince patched its own copy). Added that, the matching lint ignore, and vitest, which the pack lacked. Done on branch `feat/thoth-console` in the worktree `~/projects/gpp-templates-thoth-console`; gpp-cli syncs from it in its own `feat/thoth-console` worktree. Checked on a scratch copy of `files/`: before the change `npx vitest run` failed (no tests found); after it, 1 test passes and `tsc --noEmit` is clean. `gpp template validate` VALID (the two `variant.json` warnings were there before). `next build` with `NEXT_DIST_DIR` and `npm run lint` move to the end of the Thoth D2 plan (Les's rule: per task, only the task's own tests). The pack stays in `scripts/packs-known-failing.txt` until that lint run says otherwise.

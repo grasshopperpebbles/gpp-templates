@@ -1,13 +1,12 @@
 {
   "expo": {
-    "name": "GPP Expo App",
-    "slug": "gpp-expo-app",
+    "name": "{{PROJECT_SLUG}}",
+    "slug": "{{PROJECT_SLUG}}",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "gpp-expo-app",
+    "scheme": "{{PROJECT_SLUG}}",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
@@ -15,14 +14,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.gpp.expoapp"
+      "bundleIdentifier": "com.gpp.{{PROJECT_SLUG}}"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.gpp.expoapp"
+      "package": "com.gpp.{{PROJECT_DB_SNAKE}}"
     },
     "web": {
       "bundler": "metro",

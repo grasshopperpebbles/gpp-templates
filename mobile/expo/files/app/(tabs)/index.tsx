@@ -1,43 +1,78 @@
-import { View, Text, ScrollView } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, FlatList } from 'react-native';
+import { createItems, type Item } from '@/lib/items';
+import { storage } from '@/lib/storage';
 
 export default function HomeScreen() {
+  const items = useMemo(() => createItems(storage), []);
+  const [list, setList] = useState<Item[]>([]);
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setList(await items.list());
+  }, [items]);
+
+  useEffect(() => {
+    let cancelled = false;
+    items.list().then((all) => {
+      if (!cancelled) setList(all);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
+
+  async function onAdd() {
+    try {
+      await items.add(text);
+      setText('');
+      setError(null);
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+    }
+  }
+
+  async function onRemove(id: string) {
+    await items.remove(id);
+    await refresh();
+  }
+
   return (
-    <ScrollView className="flex-1 bg-white">
-      <View className="p-6">
-        <Text className="text-3xl font-bold text-gray-900 mb-4">
-          Welcome to GPP Expo
-        </Text>
-        <Text className="text-lg text-gray-600 mb-6">
-          This is your Expo app with file-based routing powered by Expo Router.
-        </Text>
+    <View className="flex-1 bg-white p-6">
+      <Text className="text-3xl font-bold text-gray-900 mb-2">My list</Text>
+      <Text className="text-gray-600 mb-4">
+        Everything you add here is saved on your phone. No account or internet needed.
+      </Text>
 
-        <View className="bg-blue-50 p-4 rounded-lg mb-4">
-          <Text className="text-blue-800 font-semibold mb-2">
-            Getting Started
-          </Text>
-          <Text className="text-blue-700">
-            Edit app/(tabs)/index.tsx to customize this screen.
-          </Text>
-        </View>
-
-        <View className="bg-green-50 p-4 rounded-lg mb-4">
-          <Text className="text-green-800 font-semibold mb-2">
-            Styling with NativeWind
-          </Text>
-          <Text className="text-green-700">
-            Use Tailwind CSS classes directly in your components.
-          </Text>
-        </View>
-
-        <View className="bg-purple-50 p-4 rounded-lg">
-          <Text className="text-purple-800 font-semibold mb-2">
-            File-based Routing
-          </Text>
-          <Text className="text-purple-700">
-            Create new screens by adding files to the app/ directory.
-          </Text>
-        </View>
+      <View className="flex-row mb-2">
+        <TextInput
+          className="flex-1 border border-gray-300 rounded-lg px-3 py-2 mr-2"
+          placeholder="Add something"
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={onAdd}
+        />
+        <TouchableOpacity className="bg-blue-500 px-4 justify-center rounded-lg" onPress={onAdd}>
+          <Text className="text-white font-semibold">Add</Text>
+        </TouchableOpacity>
       </View>
-    </ScrollView>
+      {error ? <Text className="text-red-600 mb-2">{error}</Text> : null}
+
+      <FlatList
+        data={list}
+        keyExtractor={(item) => item.id}
+        ListEmptyComponent={<Text className="text-gray-500 mt-4">Nothing yet. Add your first item above.</Text>}
+        renderItem={({ item }) => (
+          <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
+            <Text className="text-gray-900 flex-1">{item.text}</Text>
+            <TouchableOpacity onPress={() => onRemove(item.id)}>
+              <Text className="text-red-600">Delete</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      />
+    </View>
   );
 }

@@ -1,0 +1,26 @@
+kind: recipe
+id: expo-express-mysql
+version: 1.0.0
+name: Expo + Express + MySQL
+description: Phone app with sign-in, backed by a Node.js Express API and MySQL (Docker)
+
+workspaces:
+  - id: mobile
+    path: apps/mobile
+    pack: mobile/expo-api-client
+    deployTarget: app-store
+
+  - id: api
+    path: apps/api
+    pack: api/express-mysql
+    deployTarget: railway
+
+adapters:
+  - id: expo_to_express
+    args:
+      mobileId: mobile
+      apiId: api
+
+installers:
+  - action: envSeed
+    args: { profile: dev }
