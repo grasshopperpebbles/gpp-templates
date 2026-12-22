@@ -67,7 +67,8 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "package.json"
+      "package.json",
+      "gpp-app-data.cjs"
     ],
     "mac": {
       "category": "public.app-category.utilities",
